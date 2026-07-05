@@ -4,189 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ProjectZ ― 同じ街でやり直した。</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
-  --paper:#f2ede1;
-  --ink:#2e2921;
-  --ink-soft:#6b6355;
-  --card:#faf7ee;
-  --line:#d8d0bd;
-  --hp:#b23a3a;
-  --food:#d99a2b;
-  --accent:#2f6e52;
-  --danger:#8c2f2f;
-  --sel:#5b8dd9;
+  --paper:#f2ede1; --ink:#2e2921; --ink-soft:#6b6355;
+  --card:#faf7ee; --line:#d8d0bd;
+  --hp:#b23a3a; --food:#d99a2b;
+  --accent:#2f6e52; --danger:#8c2f2f; --sel:#5b8dd9;
   font-size:15px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
-body{
-  font-family:"Hiragino Mincho ProN","Yu Mincho","BIZ UDMincho",serif;
-  color:var(--ink);
-  background:var(--paper);
-}
+body{font-family:"Hiragino Mincho ProN","Yu Mincho","BIZ UDMincho",serif;color:var(--ink);background:var(--paper)}
 #map{position:fixed;inset:0;z-index:0;background:var(--paper)}
-.leaflet-tile-pane{filter:sepia(.32) saturate(.55) brightness(1.06) contrast(.92)}
+.leaflet-tile-pane{filter:sepia(.25) saturate(.72) brightness(1.04) contrast(.94)}
 .leaflet-container{font:inherit}
 
-/* ---------- ヘッダー ---------- */
-#topbar{
-  position:fixed;top:0;left:0;right:0;z-index:20;
-  padding:8px 12px;pointer-events:none;
-  background:linear-gradient(to bottom, rgba(242,237,225,.92), rgba(242,237,225,0));
-}
-#topbar h1{font-size:.95rem;font-weight:700;letter-spacing:.05em}
-#topbar p{font-size:.68rem;color:var(--ink-soft);margin-top:2px}
-#daybox{
-  position:fixed;top:8px;right:10px;z-index:21;
-  background:var(--card);border:1px solid var(--line);
-  padding:5px 12px;font-size:.85rem;letter-spacing:.08em;
-  box-shadow:0 1px 4px rgba(46,41,33,.15);
-}
-#daybox small{display:block;font-size:.62rem;color:var(--ink-soft);letter-spacing:.02em;text-align:center}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:20;padding:8px 12px;pointer-events:none;
+  background:linear-gradient(to bottom, rgba(242,237,225,.92), rgba(242,237,225,0))}
+#topbar h1{font-size:.92rem;font-weight:700;letter-spacing:.05em}
+#topbar p{font-size:.66rem;color:var(--ink-soft);margin-top:2px}
+#daybox{position:fixed;top:8px;right:10px;z-index:21;background:var(--card);border:1px solid var(--line);
+  padding:4px 10px;font-size:.8rem;letter-spacing:.08em;box-shadow:0 1px 4px rgba(46,41,33,.15)}
+#daybox small{display:block;font-size:.6rem;color:var(--ink-soft);text-align:center}
 
-/* ---------- インベントリ ---------- */
-#invPanel{
-  position:fixed;top:64px;left:10px;z-index:21;width:200px;
-  background:var(--card);border:1px solid var(--line);
-  box-shadow:0 2px 8px rgba(46,41,33,.2);
-}
-#invHead{
-  display:flex;justify-content:space-between;align-items:baseline;
-  padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;
-}
-#invHead b{font-size:.85rem}
-#invHead span{font-size:.68rem;color:var(--ink-soft)}
-#invBody{max-height:46vh;overflow-y:auto}
-.slot{
-  display:flex;justify-content:space-between;align-items:center;gap:6px;
-  padding:6px 10px;border-bottom:1px solid #e7e1d1;font-size:.78rem;
-  background:#efe9da;
-}
-.slot:last-child{border-bottom:none}
-.slot.empty{color:#a89e8b;background:var(--card)}
-.slot .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot .tag{font-size:.6rem;color:var(--ink-soft);border:1px solid var(--line);padding:0 4px;border-radius:2px;white-space:nowrap}
-.slot button{
-  font:inherit;font-size:.64rem;padding:2px 7px;cursor:pointer;white-space:nowrap;
-  background:var(--card);border:1px solid var(--ink-soft);color:var(--ink);
-}
-.slot button:active{background:var(--ink);color:var(--card)}
+/* インベントリ（小型・折りたたみ・非表示可） */
+#invPanel{position:fixed;top:58px;left:8px;z-index:21;width:158px;background:var(--card);
+  border:1px solid var(--line);box-shadow:0 2px 8px rgba(46,41,33,.2)}
+#invHead{display:flex;justify-content:space-between;align-items:center;gap:4px;
+  padding:5px 8px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+#invHead b{font-size:.74rem}
+#invHead .v{font-size:.6rem;color:var(--ink-soft)}
+#invHead .hideBtn{font:inherit;font-size:.7rem;line-height:1;padding:1px 5px;cursor:pointer;
+  background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
+#invBody{max-height:38vh;overflow-y:auto}
 #invPanel.closed #invBody{display:none}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:4px;
+  padding:4px 8px;border-bottom:1px solid #e7e1d1;font-size:.68rem;background:#efe9da}
+.slot:last-child{border-bottom:none}
+.slot.empty{color:#b3a996;background:var(--card);padding:2px 8px;font-size:.6rem}
+.slot .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .tag{font-size:.55rem;color:var(--ink-soft);border:1px solid var(--line);padding:0 3px;white-space:nowrap}
+.slot button{font:inherit;font-size:.58rem;padding:1px 6px;cursor:pointer;white-space:nowrap;
+  background:var(--card);border:1px solid var(--ink-soft);color:var(--ink)}
+#invShow{position:fixed;top:58px;left:8px;z-index:21;display:none;font:inherit;font-size:.72rem;
+  padding:5px 9px;background:var(--card);border:1px solid var(--line);cursor:pointer;
+  box-shadow:0 2px 8px rgba(46,41,33,.2)}
 
-/* ---------- ステータスバー ---------- */
-#statsBox{position:fixed;left:10px;bottom:14px;z-index:21;width:210px;display:flex;flex-direction:column;gap:5px}
-.bar{
-  position:relative;height:24px;border:1px solid rgba(46,41,33,.5);
-  background:#dcd5c4;box-shadow:0 1px 3px rgba(46,41,33,.25);overflow:hidden;
-}
+#statsBox{position:fixed;left:8px;bottom:12px;z-index:21;width:180px;display:flex;flex-direction:column;gap:4px}
+.bar{position:relative;height:22px;border:1px solid rgba(46,41,33,.5);background:#dcd5c4;
+  box-shadow:0 1px 3px rgba(46,41,33,.25);overflow:hidden}
 .bar .fill{position:absolute;inset:0;transform-origin:left;transition:transform .5s ease}
 .bar.hp .fill{background:var(--hp)}
 .bar.food .fill{background:var(--food)}
-.bar label{
-  position:relative;z-index:1;display:flex;justify-content:flex-start;gap:10px;
-  align-items:center;height:100%;padding:0 8px;
-  font-size:.8rem;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);
-}
+.bar label{position:relative;z-index:1;display:flex;gap:8px;align-items:center;height:100%;padding:0 7px;
+  font-size:.74rem;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 
-/* ---------- 建物カード ---------- */
-#bcard{
-  position:fixed;left:50%;bottom:80px;transform:translateX(-50%);
-  z-index:30;width:min(340px,88vw);
-  background:var(--card);border-top:3px solid var(--accent);
-  box-shadow:0 6px 24px rgba(46,41,33,.35);
-  padding:14px 16px;text-align:center;display:none;
-}
+#bcard{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:30;width:min(330px,88vw);
+  background:var(--card);border-top:3px solid var(--accent);box-shadow:0 6px 24px rgba(46,41,33,.35);
+  padding:13px 15px;text-align:center;display:none}
 #bcard.show{display:block;animation:rise .18s ease}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
-#bcard h2{font-size:1rem;letter-spacing:.1em}
-#bcard .sub{font-size:.7rem;color:var(--ink-soft);margin:4px 0 8px}
-#bcard .cost{font-size:.82rem;font-weight:700;margin-bottom:10px}
+#bcard h2{font-size:.95rem;letter-spacing:.08em}
+#bcard .sub{font-size:.66rem;color:var(--ink-soft);margin:3px 0 7px}
+#bcard .cost{font-size:.8rem;font-weight:700;margin-bottom:8px}
 #bcard .cost em{font-style:normal;color:var(--danger)}
-.btn{
-  display:block;width:100%;font:inherit;font-size:.85rem;letter-spacing:.12em;
-  padding:10px 8px;margin-top:8px;cursor:pointer;
-  background:#e8e2d2;border:1px solid var(--line);color:var(--ink);
-}
+.btn{display:block;width:100%;font:inherit;font-size:.82rem;letter-spacing:.1em;padding:9px 8px;margin-top:7px;
+  cursor:pointer;background:#e8e2d2;border:1px solid var(--line);color:var(--ink);line-height:1.5}
 .btn:active{background:var(--ink);color:var(--card)}
-.btn.ghost{background:transparent;border-color:transparent;font-size:.72rem;color:var(--ink-soft);padding:6px}
-.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;border-color:transparent;font-size:.7rem;color:var(--ink-soft);padding:5px}
+.btn small{display:block;font-size:.62rem;color:var(--ink-soft);letter-spacing:.02em}
+.btn:active small{color:#ddd}
 
-/* ---------- イベントモーダル ---------- */
-#modalWrap{
-  position:fixed;inset:0;z-index:40;display:none;
-  background:rgba(46,41,33,.35);
-  align-items:center;justify-content:center;padding:18px;
-}
+#modalWrap{position:fixed;inset:0;z-index:40;display:none;background:rgba(46,41,33,.35);
+  align-items:center;justify-content:center;padding:16px}
 #modalWrap.show{display:flex}
-#modal{
-  width:min(560px,94vw);background:var(--card);
-  border-top:4px solid var(--accent);
-  box-shadow:0 10px 40px rgba(46,41,33,.45);
-  padding:26px 22px;text-align:center;
-  animation:rise2 .2s ease;max-height:86vh;overflow-y:auto;
-}
+#modal{width:min(560px,94vw);background:var(--card);border-top:4px solid var(--accent);
+  box-shadow:0 10px 40px rgba(46,41,33,.45);padding:24px 20px;text-align:center;
+  animation:rise2 .2s ease;max-height:86vh;overflow-y:auto}
 #modal.bad{border-top-color:var(--danger)}
 @keyframes rise2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-#modal h2{font-size:1.15rem;letter-spacing:.25em;margin-bottom:14px}
-#modal .body{font-size:.86rem;line-height:1.9;color:var(--ink);margin-bottom:16px;white-space:pre-line}
-#modal .rw{font-size:.9rem;font-weight:700;letter-spacing:.15em;margin-bottom:14px}
+#modal h2{font-size:1.1rem;letter-spacing:.22em;margin-bottom:13px}
+#modal .body{font-size:.84rem;line-height:1.9;margin-bottom:15px;white-space:pre-line}
+#modal .rw{font-size:.88rem;font-weight:700;letter-spacing:.1em;margin-bottom:13px;line-height:2}
 
-/* ---------- 拠点パネル内 ---------- */
 .baseRow{display:flex;justify-content:space-between;align-items:center;gap:8px;
-  padding:7px 4px;border-bottom:1px solid #e7e1d1;font-size:.8rem;text-align:left}
-.baseRow button{font:inherit;font-size:.66rem;padding:3px 9px;cursor:pointer;
+  padding:6px 4px;border-bottom:1px solid #e7e1d1;font-size:.78rem;text-align:left}
+.baseRow button{font:inherit;font-size:.64rem;padding:3px 9px;cursor:pointer;
   background:var(--card);border:1px solid var(--ink-soft)}
-.baseSec{margin:14px 0 4px;font-size:.72rem;letter-spacing:.2em;color:var(--ink-soft);text-align:left;border-bottom:1px solid var(--line);padding-bottom:3px}
+.baseSec{margin:13px 0 3px;font-size:.7rem;letter-spacing:.2em;color:var(--ink-soft);
+  text-align:left;border-bottom:1px solid var(--line);padding-bottom:3px}
 
-/* ---------- トースト ---------- */
-#toasts{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);z-index:35;
+#toasts{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);z-index:35;
   display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(360px,90vw)}
-.toast{
-  background:rgba(46,41,33,.88);color:#f2ede1;font-size:.76rem;letter-spacing:.05em;
-  padding:7px 14px;box-shadow:0 2px 8px rgba(0,0,0,.3);
-  animation:tfade 3.4s forwards;text-align:center;line-height:1.6;
-}
+.toast{background:rgba(46,41,33,.88);color:#f2ede1;font-size:.74rem;letter-spacing:.04em;
+  padding:7px 13px;box-shadow:0 2px 8px rgba(0,0,0,.3);animation:tfade 3.4s forwards;text-align:center;line-height:1.6}
 .toast.dmg{background:rgba(140,47,47,.92)}
 .toast.gain{background:rgba(47,110,82,.92)}
 @keyframes tfade{0%{opacity:0;transform:translateY(6px)}8%{opacity:1;transform:translateY(0)}82%{opacity:1}100%{opacity:0}}
 
-/* ---------- スタート画面 ---------- */
-#startOv{
-  position:fixed;inset:0;z-index:50;background:var(--paper);
-  display:flex;align-items:center;justify-content:center;padding:24px;
-}
+#startOv{position:fixed;inset:0;z-index:50;background:var(--paper);display:flex;align-items:center;
+  justify-content:center;padding:24px;overflow-y:auto}
 #startOv .inner{width:min(400px,92vw);text-align:center}
 #startOv h1{font-size:2rem;letter-spacing:.3em;margin-bottom:6px}
-#startOv .tag{font-size:.8rem;color:var(--ink-soft);letter-spacing:.2em;margin-bottom:34px}
-#startOv .desc{font-size:.74rem;line-height:2;color:var(--ink-soft);margin-bottom:26px;text-align:left}
-#startOv .best{font-size:.72rem;color:var(--accent);margin-top:20px;letter-spacing:.1em}
-#startOv .note{font-size:.64rem;color:#a89e8b;margin-top:14px;line-height:1.7}
+#startOv .tag{font-size:.78rem;color:var(--ink-soft);letter-spacing:.2em;margin-bottom:26px}
+#startOv .desc{font-size:.72rem;line-height:2;color:var(--ink-soft);margin-bottom:20px;text-align:left}
+#startOv .best{font-size:.72rem;color:var(--accent);margin-top:18px;letter-spacing:.1em}
+#startOv .note{font-size:.62rem;color:#a89e8b;margin-top:12px;line-height:1.7}
+#startOv .dsec{font-size:.7rem;letter-spacing:.25em;color:var(--ink-soft);margin:18px 0 4px}
+.dbtn{display:block;width:100%;font:inherit;padding:10px;margin-top:8px;cursor:pointer;text-align:center;
+  background:#e8e2d2;border:1px solid var(--line);color:var(--ink)}
+.dbtn b{font-size:.9rem;letter-spacing:.3em}
+.dbtn span{display:block;font-size:.62rem;color:var(--ink-soft);margin-top:2px}
+.dbtn.on{background:var(--ink);color:var(--card)}
+.dbtn.on span{color:#ccc}
 
-/* ---------- ガイドバナー ---------- */
-#guide{
-  position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:22;
-  background:var(--accent);color:#fff;font-size:.76rem;letter-spacing:.1em;
-  padding:7px 16px;box-shadow:0 2px 8px rgba(46,41,33,.3);display:none;text-align:center;
-  width:max-content;max-width:92vw;
-}
+#guide{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:22;background:var(--accent);
+  color:#fff;font-size:.74rem;letter-spacing:.08em;padding:7px 15px;box-shadow:0 2px 8px rgba(46,41,33,.3);
+  display:none;text-align:center;width:max-content;max-width:92vw}
 #guide.show{display:block}
-
-#loader{
-  position:fixed;bottom:14px;right:10px;z-index:21;font-size:.64rem;color:var(--ink-soft);
-  background:var(--card);border:1px solid var(--line);padding:4px 10px;display:none;
-}
+#loader{position:fixed;bottom:12px;right:8px;z-index:21;font-size:.62rem;color:var(--ink-soft);
+  background:var(--card);border:1px solid var(--line);padding:4px 9px;display:none}
 #loader.show{display:block}
 
-.xmark{font-size:15px;font-weight:700;color:#5a5348;text-shadow:0 0 3px var(--paper);line-height:1}
-.pmarker{font-size:26px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-
-@media (max-width:480px){
-  #invPanel{width:172px;top:58px}
-  #statsBox{width:180px}
-  :root{font-size:14px}
-}
+.xmark{font-size:14px;font-weight:700;color:#5a5348;text-shadow:0 0 3px var(--paper);line-height:1}
+.pmarker{font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+@media(max-width:480px){:root{font-size:14px}}
 </style>
 </head>
 <body>
@@ -198,12 +141,17 @@ body{
   <p>建物をタップ＝情報表示 / ドラッグ＝地図移動 / ピンチ＝ズーム</p>
 </div>
 
-<div id="daybox" style="display:none"><span id="dayTxt">Day 1</span><small id="hourTxt">0時間経過</small></div>
+<div id="daybox" style="display:none"><span id="dayTxt">Day 1</span><small id="hourTxt">0時</small></div>
 
-<div id="invPanel" class="" style="display:none">
-  <div id="invHead"><b>インベントリ <span id="invCount">0/10</span></b><span>価値 <span id="invVal">0</span></span></div>
+<div id="invPanel" class="closed" style="display:none">
+  <div id="invHead">
+    <b>持ち物 <span id="invCount">0/10</span></b>
+    <span class="v">価値<span id="invVal">0</span></span>
+    <button class="hideBtn" id="invHide" title="隠す">✕</button>
+  </div>
   <div id="invBody"></div>
 </div>
+<button id="invShow">🎒 持ち物</button>
 
 <div id="statsBox" style="display:none">
   <div class="bar hp"><div class="fill" id="hpFill"></div><label>体力 <span id="hpTxt">100</span></label></div>
@@ -213,7 +161,7 @@ body{
 <div id="bcard"></div>
 <div id="toasts"></div>
 <div id="guide"></div>
-<div id="loader">建物データ取得中…</div>
+<div id="loader">周辺データ取得中…</div>
 
 <div id="modalWrap"><div id="modal"></div></div>
 
@@ -225,103 +173,131 @@ body{
       街はゾンビに呑まれた。実在の地図の中で、拠点を定め、建物を漁り、一日でも長く生き延びろ。<br>
       体力が尽きればそのキャラクターは終わり。だが拠点と備蓄は、次の誰かに引き継がれる。
     </div>
-    <button class="btn" id="btnGeo">現在地の街で始める</button>
-    <button class="btn" id="btnTokyo">東京駅周辺で始める</button>
+    <div class="dsec">難　易　度</div>
+    <button class="dbtn" data-d="low"><b>低</b><span>危険が少なく、物資が豊か。まずは街に慣れる</span></button>
+    <button class="dbtn on" data-d="mid"><b>中</b><span>標準的なサバイバル</span></button>
+    <button class="dbtn" data-d="high"><b>高</b><span>危険は牙を剥き、物資は乏しい</span></button>
+    <button class="btn" id="btnStart" style="margin-top:22px">この街で始める（東京駅周辺）</button>
     <button class="btn" id="btnContinue" style="display:none">続きから（前回の拠点）</button>
     <div class="best" id="bestTxt"></div>
-    <div class="note">位置情報は端末内でのみ利用され、送信されません。<br>地図データ: © OpenStreetMap contributors</div>
+    <div class="note">開始後、地図を自由に動かして好きな街へ移動できます。<br>地図データ: © OpenStreetMap contributors © CARTO</div>
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 /* ============================================================
-   ProjectZ プロトタイプ
-   マップ描画 / 移動 / ステータス増減 / 拠点と手持ちのアイテム移動
+   ProjectZ v2
+   ・Retinaタイル＋Canvas描画 ・タイル単位キャッシュ取得
+   ・POI紐付けによる施設判定 ・道路グラフA*最短経路
+   ・アプローチ選択＋施設別/汎用イベント ・難易度 ・探索リフレッシュ
 ============================================================ */
-const MAXSLOT = 10;
-const TOKYO = [35.6812, 139.7671];
-const $ = id => document.getElementById(id);
-const R  = (a,b)=>a+Math.random()*(b-a);
-const RI = (a,b)=>Math.floor(R(a,b+1));
+const MAXSLOT=10, REFRESH_H=48, TOKYO=[35.6812,139.7671];
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a);
+const RI=(a,b)=>Math.floor(R(a,b+1));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const chance=p=>Math.random()<p;
 
-const S = {
-  phase:'boot',            // boot / chooseBase / playing / dead
-  hp:100, food:100,
-  inv:[],                  // {n,t,v,atk?,dur?,heal?}
+/* localStorage 安全ラッパ */
+const store={
+  get(k){ try{return localStorage.getItem(k);}catch(e){return null;} },
+  set(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
+};
+
+const DIFFS={
+  low:  {risk:.55, dmg:.7,  loot:1.3, foodCost:.8,  label:'低'},
+  mid:  {risk:1,   dmg:1,   loot:1,   foodCost:1,   label:'中'},
+  high: {risk:1.5, dmg:1.3, loot:.75, foodCost:1.2, label:'高'},
+};
+
+const S={
+  phase:'boot', diff:'mid',
+  hp:100, food:100, inv:[],
   day:1, hours:0,
-  base:null,               // {id,lat,lng,name}
-  stash:{food:0, items:[]},
-  upgrades:{workbench:false, clinic:false},
-  explored:[],             // building ids
+  base:null, stash:{food:0,items:[]},
+  upgrades:{workbench:false,clinic:false},
+  explored:{},              // id -> 探索時刻(hours)
   pos:null, curB:null,
   busy:false, best:0
 };
+const D=()=>DIFFS[S.diff]||DIFFS.mid;
 
-const buildings = new Map();
-let map=null, playerMk=null, baseMk=null, selB=null, mvTimer=null;
+const buildings=new Map();
+let map=null, canvasR=null, playerMk=null, baseMk=null, selB=null, mvTimer=null;
+const CTX={risk:1, loot:1, time:0};   // 探索アプローチによる補正
 
-/* ---------------- 基本ユーティリティ ---------------- */
-function toast(msg, cls=''){
-  const d=document.createElement('div');
-  d.className='toast '+cls; d.innerHTML=msg;
-  $('toasts').appendChild(d);
-  setTimeout(()=>d.remove(), 3600);
+/* ---------------- ユーティリティ ---------------- */
+function toast(msg,cls=''){
+  const d=document.createElement('div'); d.className='toast '+cls; d.innerHTML=msg;
+  $('toasts').appendChild(d); setTimeout(()=>d.remove(),3600);
 }
 function hav(a,b){
-  const rad=x=>x*Math.PI/180, Rr=6371000;
-  const dLa=rad(b.lat-a.lat), dLo=rad(b.lng-a.lng);
-  const h=Math.sin(dLa/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;
+  const rad=x=>x*Math.PI/180,Rr=6371000;
+  const dLa=rad(b.lat-a.lat),dLo=rad(b.lng-a.lng);
+  const h=Math.sin(dLa/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;
   return 2*Rr*Math.asin(Math.sqrt(h));
 }
-function polyArea(pts){ // 平面近似の面積(㎡)
-  if(pts.length<3) return 0;
-  const lat0=pts[0].lat*Math.PI/180, mLat=111320, mLng=111320*Math.cos(lat0);
+function polyArea(pts){
+  if(pts.length<3)return 0;
+  const lat0=pts[0].lat*Math.PI/180,mLat=111320,mLng=111320*Math.cos(lat0);
   let s=0;
   for(let i=0;i<pts.length;i++){
-    const p=pts[i], q=pts[(i+1)%pts.length];
-    s += (p.lng*mLng)*(q.lat*mLat) - (q.lng*mLng)*(p.lat*mLat);
+    const p=pts[i],q=pts[(i+1)%pts.length];
+    s+=(p.lng*mLng)*(q.lat*mLat)-(q.lng*mLng)*(p.lat*mLat);
   }
   return Math.abs(s/2);
+}
+function pip(pt,poly){ // point in polygon
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];
+    if((a.lat>pt.lat)!==(b.lat>pt.lat) &&
+       pt.lng < (b.lng-a.lng)*(pt.lat-a.lat)/((b.lat-a.lat)||1e-12)+a.lng) inside=!inside;
+  }
+  return inside;
 }
 
 /* ---------------- HUD ---------------- */
 function hud(){
-  $('hpFill').style.transform   = `scaleX(${S.hp/100})`;
-  $('foodFill').style.transform = `scaleX(${S.food/100})`;
+  $('hpFill').style.transform=`scaleX(${S.hp/100})`;
+  $('foodFill').style.transform=`scaleX(${S.food/100})`;
   $('hpTxt').textContent=S.hp; $('foodTxt').textContent=S.food;
   $('dayTxt').textContent='Day '+S.day;
   $('hourTxt').textContent=(S.hours%24)+'時';
-  // インベントリ
-  $('invCount').textContent = S.inv.length+'/'+MAXSLOT;
-  $('invVal').textContent = S.inv.reduce((s,i)=>s+(i.v||0),0);
+  $('invCount').textContent=S.inv.length+'/'+MAXSLOT;
+  $('invVal').textContent=S.inv.reduce((s,i)=>s+(i.v||0),0);
   const body=$('invBody'); body.innerHTML='';
-  for(let i=0;i<MAXSLOT;i++){
-    const it=S.inv[i];
-    const row=document.createElement('div');
-    if(!it){ row.className='slot empty'; row.textContent='空き'; }
-    else{
-      row.className='slot';
-      let extra = it.t==='武器' ? `攻${it.atk}·残${it.dur}` : it.t;
-      row.innerHTML=`<span class="nm">${it.n}</span><span class="tag">${extra}</span>`;
-      if(it.t==='医薬品'){
-        const b=document.createElement('button'); b.textContent='使う';
-        b.onclick=()=>{ S.hp=clamp(S.hp+it.heal,0,100); S.inv.splice(S.inv.indexOf(it),1);
-          toast(`${it.n}を使った（体力+${it.heal}）`,'gain'); hud(); save(); };
-        row.appendChild(b);
-      }
+  if(S.inv.length===0){
+    const r=document.createElement('div'); r.className='slot empty'; r.textContent='（何も持っていない）';
+    body.appendChild(r);
+  }
+  S.inv.forEach(it=>{
+    const row=document.createElement('div'); row.className='slot';
+    const extra= it.t==='武器' ? `攻${it.atk}·残${it.dur}` : it.t;
+    row.innerHTML=`<span class="nm">${it.n}</span><span class="tag">${extra}</span>`;
+    if(it.t==='医薬品'){
+      const b=document.createElement('button'); b.textContent='使う';
+      b.onclick=()=>{ S.hp=clamp(S.hp+it.heal,0,100); S.inv.splice(S.inv.indexOf(it),1);
+        toast(`${it.n}を使った（体力+${it.heal}）`,'gain'); hud(); save(); };
+      row.appendChild(b);
     }
     body.appendChild(row);
-  }
+  });
 }
-$('invHead').onclick=()=>$('invPanel').classList.toggle('closed');
+$('invHead').addEventListener('click',e=>{
+  if(e.target.id==='invHide')return;
+  $('invPanel').classList.toggle('closed');
+});
+$('invHide').onclick=e=>{ e.stopPropagation(); $('invPanel').style.display='none'; $('invShow').style.display='block'; };
+$('invShow').onclick=()=>{ $('invShow').style.display='none'; $('invPanel').style.display=''; };
 
 function passTime(h){
   S.hours+=h;
   const nd=Math.floor(S.hours/24)+1;
   if(nd>S.day){ S.day=nd; toast(`── Day ${S.day} ──`); }
+  refreshSweep();
 }
 function bestWeapon(){
   let w=null; for(const it of S.inv) if(it.t==='武器'&&(!w||it.atk>w.atk)) w=it;
@@ -333,172 +309,167 @@ function applyFood(d){
     toast(`食料が尽き、飢えが体を蝕む（体力-${dmg}）`,'dmg'); }
   S.food=clamp(S.food,0,100);
 }
+function isExplored(id){
+  const t=S.explored[id];
+  return t!=null && (S.hours-t)<REFRESH_H;
+}
+function refreshSweep(){
+  for(const id in S.explored){
+    if((S.hours-S.explored[id])>=REFRESH_H){
+      delete S.explored[id];
+      const b=buildings.get(+id);
+      if(b){ b.layer.setStyle(styleOf(b)); if(b.x){ map.removeLayer(b.x); b.x=null; } }
+    }
+  }
+}
 
-/* ---------------- アイテム定義 ---------------- */
-const mkVal =()=>({n:pick(['腕時計','貴金属','小さな美術品','記念硬貨','高級万年筆']), t:'貴重品', v:10});
-const mkMedS=()=>({n:'鎮痛剤',    t:'医薬品', v:3, heal:15});
-const mkMedL=()=>({n:'救急キット', t:'医薬品', v:5, heal:35});
+/* ---------------- アイテム ---------------- */
+const mkVal =()=>({n:pick(['腕時計','貴金属','小さな美術品','記念硬貨','高級万年筆','ブランド品の小物']),t:'貴重品',v:10});
+const mkMedS=()=>({n:'鎮痛剤',t:'医薬品',v:3,heal:15});
+const mkMedL=()=>({n:'救急キット',t:'医薬品',v:5,heal:35});
+const mkMat =n=>({n,t:'素材',v:3});
 const WEAPONS={
-  knife:{n:'包丁',      t:'武器', v:3, atk:6,  dur:4},
-  bar:  {n:'バール',    t:'武器', v:4, atk:8,  dur:6},
-  bat:  {n:'金属バット', t:'武器', v:4, atk:10, dur:5},
-  baton:{n:'警棒',      t:'武器', v:4, atk:9,  dur:7},
-  axe:  {n:'消火斧',    t:'武器', v:6, atk:14, dur:4},
-  nail: {n:'釘バット',  t:'武器', v:6, atk:13, dur:6},
+  knife:{n:'包丁',t:'武器',v:3,atk:6,dur:4},
+  bar:{n:'バール',t:'武器',v:4,atk:8,dur:6},
+  bat:{n:'金属バット',t:'武器',v:4,atk:10,dur:5},
+  baton:{n:'警棒',t:'武器',v:4,atk:9,dur:7},
+  axe:{n:'消火斧',t:'武器',v:6,atk:14,dur:4},
+  nail:{n:'釘バット',t:'武器',v:6,atk:13,dur:6},
+  gun:{n:'拳銃',t:'武器',v:12,atk:22,dur:6},
+  molotov:{n:'火炎瓶',t:'武器',v:5,atk:18,dur:1},
+  shovel:{n:'スコップ',t:'武器',v:4,atk:9,dur:6},
 };
 const mkW=k=>Object.assign({},WEAPONS[k]);
 
-/* ---------------- 建物カテゴリ ---------------- */
-const CATLABEL={market:'スーパー/商店', food:'飲食店', medical:'医療施設', police:'警察関連',
-  hotel:'ホテル', school:'学校', office:'商業/オフィス', house:'住宅', temple:'寺社'};
-function catOf(t){
-  const n=t.name||'';
-  if(t.shop==='supermarket'||t.shop==='convenience'||/スーパー|マート|ストア|コンビニ|セブン|ローソン|ファミリーマート|商店/.test(n)) return 'market';
-  if(t.amenity==='hospital'||t.amenity==='pharmacy'||t.building==='hospital'||/病院|クリニック|医院|薬局|ドラッグ|歯科/.test(n)) return 'medical';
-  if(t.amenity==='police'||/交番|警察/.test(n)) return 'police';
-  if(t.building==='hotel'||t.tourism==='hotel'||/ホテル|旅館|HOTEL/i.test(n)) return 'hotel';
-  if(t.building==='school'||t.building==='university'||t.amenity==='school'||/学校|小学|中学|高校|大学|幼稚園/.test(n)) return 'school';
-  if(['restaurant','cafe','fast_food','bar','pub'].includes(t.amenity)||/食堂|レストラン|カフェ|喫茶|居酒屋|寿司|ラーメン|うどん|そば|焼肉|亭/.test(n)) return 'food';
-  if(['temple','shrine','church'].includes(t.building)||t.amenity==='place_of_worship'||/[寺社]$|神社|教会|院$/.test(n)) return 'temple';
-  if(['house','residential','apartments','detached','terrace','dormitory'].includes(t.building)) return 'house';
-  if(['commercial','office','retail'].includes(t.building)||/ビル|オフィス|会館|センター|百貨店/.test(n)) return 'office';
-  return n ? 'office' : 'house';
-}
-
-/* ---------------- 探索イベント ---------------- */
-function ev1(t,d,label,r){ return {t,d,ch:[{l:label,r}]}; }
-const EVENTS={
-  market:[ ev1('荒らされた売り場','倒れた棚の隙間に、見落とされた缶詰の列。ここはまだ、生きている者に優しい。','棚を漁る',
-      ()=>({food:RI(12,24), items:Math.random()<.15?[mkVal()]:[], note:'缶詰と保存食をかき集めた。'})) ],
-  food:[ ev1('冷え切った厨房','火の消えた厨房。冷蔵庫の中身はまだ息をしていた。','厨房を漁る',
-      ()=>({food:RI(6,14), items:Math.random()<.2?[mkW('knife')]:[], note:'食材と、使えそうな道具を見つけた。'})) ],
-  medical:[ {t:'消毒液の匂い', d:'白い廊下に、消毒液の匂いだけが残っている。薬品庫の扉は、奥だ。',
-      ch:[ {l:'待合室だけ漁る', r:()=>({food:RI(2,6), items:Math.random()<.35?[mkMedS()]:[], note:'待合室の売店から少しだけ。'})},
-           {l:'薬品庫の奥へ',   r:()=>({items:[mkMedL(), ...(Math.random()<.5?[mkMedS()]:[])], dmg:Math.random()<.4?RI(6,16):0, note:'薬品庫から医薬品を確保した。'})} ]} ],
-  police:[ ev1('無人の交番','机の上の日誌は、ある日を境に途切れていた。保管庫の鍵は、開いている。','保管庫を開ける',
-      ()=>({items:[...(Math.random()<.6?[mkW('baton')]:[]), ...(Math.random()<.3?[mkVal()]:[])], food:RI(0,4), note:'装備品を回収した。'})) ],
-  hotel:[ {t:'スイートの扉', d:'分厚い扉の奥、スイートルーム。上客が残した私物。豪華な部屋ほど、静けさが、深く沈んでいた。',
-      ch:[ {l:'居間だけ漁る', r:()=>({food:RI(4,9), items:Math.random()<.2?[mkVal()]:[], note:'ミニバーと戸棚から回収した。'})},
-           {l:'寝室の金庫へ', r:()=>({food:RI(6,10), items:[mkVal()], dmg:Math.random()<.35?RI(8,18):0, note:'客室金庫から、高級品と現金。'})} ]} ],
-  school:[ ev1('体育倉庫','誰もいない体育館。倉庫の奥から、金属の光。','倉庫を漁る',
-      ()=>({food:RI(2,6), items:Math.random()<.4?[mkW('bat')]:[], note:'部活動の置き土産だ。'})) ],
-  office:[ ev1('止まったオフィス','鳴らない電話と、置き去りの私物。給湯室に、誰かの買い置き。','デスクを漁る',
-      ()=>({food:RI(3,8), items:Math.random()<.25?[mkVal()]:[], note:'引き出しの中から使えそうな物を。'})) ],
-  house:[ ev1('誰かの台所','食卓には、食べかけの朝食。時間だけが、この家を先に出て行った。','台所を漁る',
-      ()=>({food:RI(3,10), items:Math.random()<.1?[mkVal()]:[], note:'台所の戸棚から食料を。'})) ],
-  temple:[ ev1('静かな境内','ここだけは、あの日の前と同じ静けさだった。','少し休む',
-      ()=>({hp:RI(5,12), food:RI(0,3), note:'張り詰めていた息を、ようやく吐いた。'})) ],
+/* ---------------- 施設カテゴリ ---------------- */
+const CATLABEL={
+  convenience:'コンビニ', supermarket:'スーパー', hardware:'ホームセンター/工具店',
+  pharmacy:'ドラッグストア/薬局', laundry:'コインランドリー',
+  restaurant:'食堂/レストラン', bar:'居酒屋/バー', fastfood:'ファストフード/カフェ',
+  police:'警察署/交番', hospital:'病院/クリニック', school:'学校', gas:'ガソリンスタンド',
+  house:'民家', apartments:'マンション/アパート', hotel:'ホテル',
+  arcade:'ゲームセンター/パチンコ', karaoke:'カラオケ店', temple:'寺社/教会',
+  construction:'工事現場', office:'オフィス/商業ビル',
 };
-
-/* ---------------- モーダル ---------------- */
-function showModal(html, bad=false){
-  const m=$('modal'); m.className=bad?'bad':''; m.innerHTML=html;
-  $('modalWrap').classList.add('show');
-}
-function hideModal(){ $('modalWrap').classList.remove('show'); }
-
-function showEvent(ev, b){
-  let html=`<h2>${ev.t}</h2><div class="body">${ev.d}</div>`;
-  showModal(html);
-  const m=$('modal');
-  ev.ch.forEach(c=>{
-    const btn=document.createElement('button'); btn.className='btn'; btn.textContent=c.l;
-    btn.onclick=()=>resolveEvent(ev, c, b);
-    m.appendChild(btn);
-  });
-}
-function resolveEvent(ev, c, b){
-  const r=c.r();
-  const lines=[];
-  if(r.food){ applyFood(r.food); lines.push(`食料+${r.food}`); }
-  if(r.hp){ S.hp=clamp(S.hp+r.hp,0,100); lines.push(`体力+${r.hp}`); }
-  if(r.dmg){ S.hp=clamp(S.hp-r.dmg,0,100); lines.push(`<span style="color:var(--danger)">物音に気づいたゾンビの一撃　体力-${r.dmg}</span>`); }
-  (r.items||[]).forEach(it=>{
-    if(S.inv.length<MAXSLOT){ S.inv.push(it); lines.push(`${it.n}×1`); }
-    else lines.push(`<span style="color:var(--ink-soft)">${it.n}（枠が足りず置いてきた）</span>`);
-  });
-  if(!lines.length) lines.push('めぼしい物は何もなかった。');
-  markExplored(b);
-  passTime(2);
-  hud(); save();
-  showModal(`<h2>${ev.t}</h2><div class="body">${r.note||''}</div><div class="rw">${lines.join('　')}</div>`);
-  const btn=document.createElement('button'); btn.className='btn'; btn.textContent='続ける';
-  btn.onclick=()=>{ hideModal(); if(!checkDeath()) encounter(.22); };
-  $('modal').appendChild(btn);
+function catFromTags(t){
+  const n=t.name||'';
+  const sh=t.shop||'', am=t.amenity||'', bl=t.building||'', le=t.leisure||'';
+  if(sh==='convenience'||/コンビニ|セブン|ローソン|ファミリーマート|ミニストップ|デイリーヤマザキ/.test(n))return'convenience';
+  if(sh==='supermarket'||/スーパー|イオン|マルエツ|ライフ|西友|マート/.test(n))return'supermarket';
+  if(sh==='doityourself'||sh==='hardware'||/ホームセンター|工具|金物/.test(n))return'hardware';
+  if(am==='pharmacy'||sh==='chemist'||/薬局|ドラッグ|ファーマシー|マツモトキヨシ|ウエルシア|スギ薬局/.test(n))return'pharmacy';
+  if(sh==='laundry'||/ランドリー|クリーニング/.test(n))return'laundry';
+  if(am==='fast_food'||am==='cafe'||/マクドナルド|バーガー|ケンタッキー|カフェ|喫茶|スタバ|ドトール|吉野家|松屋|すき家/.test(n))return'fastfood';
+  if(am==='bar'||am==='pub'||/居酒屋|バー|BAR|酒場|スナック/.test(n))return'bar';
+  if(am==='restaurant'||am==='food_court'||/食堂|レストラン|寿司|ラーメン|うどん|そば|焼肉|亭|飯店|ファミレス|ガスト|サイゼリヤ|デニーズ/.test(n))return'restaurant';
+  if(am==='police'||/交番|警察/.test(n))return'police';
+  if(am==='hospital'||am==='clinic'||am==='doctors'||bl==='hospital'||/病院|クリニック|医院|診療所|歯科/.test(n))return'hospital';
+  if(am==='school'||am==='college'||am==='university'||am==='kindergarten'||['school','university','college','kindergarten'].includes(bl)||/学校|小学|中学|高校|大学|幼稚園|保育/.test(n))return'school';
+  if(am==='fuel'||/ガソリン|給油|ENEOS|エネオス|出光|コスモ石油/.test(n))return'gas';
+  if(bl==='hotel'||t.tourism==='hotel'||t.tourism==='hostel'||/ホテル|旅館|イン\b|HOTEL/i.test(n))return'hotel';
+  if(le==='amusement_arcade'||le==='adult_gaming_centre'||/ゲームセンター|ゲーセン|パチンコ|スロット/.test(n))return'arcade';
+  if(am==='karaoke_box'||/カラオケ/.test(n))return'karaoke';
+  if(am==='place_of_worship'||['temple','shrine','church'].includes(bl)||/[寺社]$|神社|寺院|教会|地蔵/.test(n))return'temple';
+  if(bl==='construction'||/工事|建設現場/.test(n))return'construction';
+  if(['apartments','dormitory','residential'].includes(bl)||/マンション|アパート|ハイツ|コーポ|レジデンス/.test(n))return'apartments';
+  if(['house','detached','terrace'].includes(bl))return'house';
+  if(['commercial','office','retail'].includes(bl)||/ビル|オフィス|会館|センター|百貨店|タワー/.test(n))return'office';
+  return null;
 }
 
-/* ---------------- 戦闘（自動判定） ---------------- */
-function encounter(chance){
-  if(S.phase!=='playing') return;
-  if(Math.random()>=chance) return;
-  const threat=RI(6,15)+Math.floor(S.day*1.2);
-  const w=bestWeapon();
-  const atk=w?w.atk:2;
-  const dmg=Math.max(0, Math.round(threat - atk*R(.7,1.3)));
-  S.hp=clamp(S.hp-dmg,0,100);
-  if(dmg===0) toast(w?`ゾンビと遭遇。${w.n}で難なく仕留めた`:'ゾンビと遭遇。物陰に隠れてやり過ごした','gain');
-  else toast(`ゾンビに襲われた！ ${w?w.n+'で撃退':'素手で振り払った'}（体力-${dmg}）`,'dmg');
-  if(w){ w.dur--; if(w.dur<=0){ S.inv.splice(S.inv.indexOf(w),1); toast(`${w.n}が壊れた`); } }
-  hud(); save();
-  checkDeath();
+/* ---------------- 道路グラフ & A* ---------------- */
+const G={nodes:new Map(), adj:new Map()};   // id->latlng / id->[{id,d}]
+function addRoad(el){
+  if(!el.nodes||!el.geometry)return;
+  const hw=el.tags&&el.tags.highway;
+  if(hw==='motorway'||hw==='motorway_link')return;
+  for(let i=0;i<el.nodes.length;i++){
+    const id=el.nodes[i];
+    if(!G.nodes.has(id)) G.nodes.set(id, L.latLng(el.geometry[i].lat, el.geometry[i].lon));
+  }
+  for(let i=0;i<el.nodes.length-1;i++){
+    const a=el.nodes[i], b=el.nodes[i+1];
+    const d=hav(G.nodes.get(a),G.nodes.get(b));
+    if(!G.adj.has(a))G.adj.set(a,[]);
+    if(!G.adj.has(b))G.adj.set(b,[]);
+    G.adj.get(a).push({id:b,d});
+    G.adj.get(b).push({id:a,d});
+  }
+}
+function nearestNode(ll){
+  let best=null,bd=Infinity;
+  for(const [id,p] of G.nodes){
+    const dx=(p.lat-ll.lat), dy=(p.lng-ll.lng)*0.82;
+    const d2=dx*dx+dy*dy;
+    if(d2<bd){bd=d2;best=id;}
+  }
+  return best;
+}
+function astar(sid,gid){
+  if(sid==null||gid==null)return null;
+  const goal=G.nodes.get(gid);
+  const open=new Map([[sid,0]]);        // id -> f
+  const gScore=new Map([[sid,0]]);
+  const from=new Map();
+  const closed=new Set();
+  let guard=0;
+  while(open.size){
+    if(++guard>20000)return null;
+    let cur=null,cf=Infinity;
+    for(const [id,f] of open) if(f<cf){cf=f;cur=id;}
+    if(cur===gid){
+      const path=[cur];
+      while(from.has(path[0])) path.unshift(from.get(path[0]));
+      return path.map(id=>G.nodes.get(id));
+    }
+    open.delete(cur); closed.add(cur);
+    for(const e of (G.adj.get(cur)||[])){
+      if(closed.has(e.id))continue;
+      const ng=gScore.get(cur)+e.d;
+      if(ng<(gScore.get(e.id)??Infinity)){
+        gScore.set(e.id,ng); from.set(e.id,cur);
+        open.set(e.id, ng+hav(G.nodes.get(e.id),goal));
+      }
+    }
+  }
+  return null;
+}
+function findRoute(a,b){
+  const p=astar(nearestNode(a), nearestNode(b));
+  const coords = p ? [a,...p,b] : [a,b];
+  let dist=0;
+  for(let i=1;i<coords.length;i++) dist+=hav(coords[i-1],coords[i]);
+  return {coords, dist:Math.round(dist)};
 }
 
-/* ---------------- 死亡と引継ぎ ---------------- */
-function checkDeath(){
-  if(S.hp>0) return false;
-  S.phase='dead'; S.busy=false; hideCard();
-  S.best=Math.max(S.best, S.day);
-  localStorage.setItem('pz_best', S.best);
-  showModal(
-    `<h2>死　亡</h2>
-     <div class="body">力尽きた。生き延びた日数：<b>Day ${S.day}</b>（最高記録 Day ${S.best}）<br>
-     手持ちのアイテムと食料は、すべて失われた。<br>
-     だが拠点「${S.base.name}」と備蓄は、まだそこにある。</div>`, true);
-  const btn=document.createElement('button'); btn.className='btn'; btn.textContent='拠点を引き継いで、やり直す';
-  btn.onclick=respawn;
-  $('modal').appendChild(btn);
-  save();
-  return true;
-}
-function respawn(){
-  S.hp=100; S.food=0; S.inv=[]; S.day=1; S.hours=0;
-  S.pos=L.latLng(S.base.lat, S.base.lng); S.curB=S.base.id;
-  S.phase='playing';
-  if(playerMk) playerMk.setLatLng(S.pos);
-  map.setView(S.pos, Math.max(map.getZoom(),16));
-  hideModal(); hud(); save();
-  toast('別の生存者として、同じ街でやり直す');
-  openBase();
-}
-
-/* ---------------- 建物レイヤー ---------------- */
-const STYLE_N={color:'#6f695f',weight:.6,fillColor:'#8a8378',fillOpacity:.32};
-const STYLE_S={color:'#3a66b0',weight:1.2,fillColor:'#5b8dd9',fillOpacity:.65};
-const STYLE_E={color:'#55503f',weight:.6,fillColor:'#403b30',fillOpacity:.5};
-const STYLE_B={color:'#1f5a40',weight:1.2,fillColor:'#2f6e52',fillOpacity:.55};
-
-function styleOf(b){
-  if(S.base && b.id===S.base.id) return STYLE_B;
-  if(S.explored.includes(b.id))  return STYLE_E;
-  return STYLE_N;
-}
-function markExplored(b){
-  if(!S.explored.includes(b.id)) S.explored.push(b.id);
-  b.layer.setStyle(styleOf(b));
-  addXmark(b);
-}
-function addXmark(b){
-  if(b.x) return;
-  b.x=L.marker(b.center,{interactive:false,icon:L.divIcon({className:'',html:'<div class="xmark">×</div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);
-}
-
+/* ---------------- Overpass タイルキャッシュ取得 ---------------- */
+const TILE=0.004;                 // 約440m角
+const fetchedTiles=new Set();
+const pendingPOIs=[];
 let loading=false;
-async function loadBuildings(){
-  if(!map || loading) return;
-  if(map.getZoom()<16){ if(S.phase==='chooseBase') guide('ズームインすると建物が表示されます'); return; }
+
+function tilesInView(){
   const bd=map.getBounds();
-  const bbox=[bd.getSouth(),bd.getWest(),bd.getNorth(),bd.getEast()].map(v=>v.toFixed(5)).join(',');
-  const q=`[out:json][timeout:25];way["building"](${bbox});out geom 600;`;
+  const out=[];
+  const y0=Math.floor(bd.getSouth()/TILE), y1=Math.floor(bd.getNorth()/TILE);
+  const x0=Math.floor(bd.getWest()/TILE),  x1=Math.floor(bd.getEast()/TILE);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)out.push(y+'_'+x);
+  return out;
+}
+async function loadArea(){
+  if(!map||loading)return;
+  if(map.getZoom()<16){ if(S.phase==='chooseBase')guide('ズームインすると建物が表示されます'); return; }
+  const need=tilesInView().filter(k=>!fetchedTiles.has(k)).slice(0,20);
+  if(!need.length)return;
+  // 未取得タイル群を包む1つのbboxで取得
+  let s=90,w=180,n=-90,e=-180;
+  need.forEach(k=>{
+    const [y,x]=k.split('_').map(Number);
+    s=Math.min(s,y*TILE); n=Math.max(n,(y+1)*TILE);
+    w=Math.min(w,x*TILE); e=Math.max(e,(x+1)*TILE);
+  });
+  const bbox=[s,w,n,e].map(v=>v.toFixed(5)).join(',');
+  const q=`[out:json][timeout:20];(way["building"](${bbox});way["highway"](${bbox});node["shop"](${bbox});node["amenity"](${bbox}););out geom 3000;`;
   loading=true; $('loader').classList.add('show');
   const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
   let data=null;
@@ -507,128 +478,395 @@ async function loadBuildings(){
       const res=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q),
         headers:{'Content-Type':'application/x-www-form-urlencoded'}});
       if(res.ok){ data=await res.json(); break; }
-    }catch(e){}
+    }catch(err){}
   }
   loading=false; $('loader').classList.remove('show');
-  if(!data){ toast('建物データの取得に失敗（少し待って地図を動かすと再試行）'); return; }
-  let added=0;
+  if(!data){ toast('周辺データの取得に失敗（地図を少し動かすと再試行）'); return; }
+  need.forEach(k=>fetchedTiles.add(k));
+
+  const pois=[];
   for(const el of data.elements){
-    if(el.type!=='way'||!el.geometry||buildings.has(el.id)) continue;
-    const pts=el.geometry.map(g=>L.latLng(g.lat,g.lon));
-    if(pts.length<3) continue;
-    const tags=el.tags||{};
-    const cat=catOf(tags);
-    const center=L.polygon(pts).getBounds().getCenter();
-    const b={id:el.id, name:tags.name||CATLABEL[cat], cat, center,
-             area:Math.round(polyArea(pts)), x:null,
-             layer:L.polygon(pts, STYLE_N).addTo(map)};
-    b.layer.setStyle(styleOf(b));
-    if(S.explored.includes(b.id)) addXmark(b);
-    if(S.base && b.id===S.base.id) placeBaseMarker(b.center);
-    b.layer.on('click', e=>{ L.DomEvent.stopPropagation(e); select(b); });
-    buildings.set(el.id, b);
-    added++;
+    if(el.type==='way'&&el.tags&&el.tags.building!==undefined) addBuilding(el);
+    else if(el.type==='way'&&el.tags&&el.tags.highway) addRoad(el);
+    else if(el.type==='node'&&el.tags&&(el.tags.shop||el.tags.amenity)) pois.push(el);
   }
-  if(S.phase==='chooseBase' && added) guide('拠点にする建物をタップして選ぼう');
+  assignPOIs(pois);
+  if(S.phase==='chooseBase') guide('拠点にする建物をタップして選ぼう');
+  // 続きから：後読みタイルにも探索済み/拠点スタイルを反映済み(addBuilding内)
+}
+function addBuilding(el){
+  if(!el.geometry||buildings.has(el.id))return;
+  const pts=el.geometry.map(g=>L.latLng(g.lat,g.lon));
+  if(pts.length<3)return;
+  const tags=el.tags||{};
+  const cat=catFromTags(tags)|| (tags.name?'office':'house');
+  const center=L.latLngBounds(pts).getCenter();
+  const b={id:el.id, name:tags.name||CATLABEL[cat], cat, named:!!tags.name,
+    pts, center, area:Math.round(polyArea(pts)), x:null,
+    layer:L.polygon(pts,{renderer:canvasR}).addTo(map)};
+  b.layer.setStyle(styleOf(b));
+  if(isExplored(b.id)) addXmark(b);
+  if(S.base&&b.id===S.base.id) placeBaseMarker(b.center);
+  b.layer.on('click',e=>{L.DomEvent.stopPropagation(e);select(b);});
+  buildings.set(el.id,b);
+}
+function assignPOIs(pois){
+  for(const p of pois){
+    const cat=catFromTags(p.tags);
+    if(!cat)continue;
+    const pt=L.latLng(p.lat,p.lon);
+    let hit=null;
+    for(const b of buildings.values()){
+      if(Math.abs(b.center.lat-pt.lat)>0.001||Math.abs(b.center.lng-pt.lng)>0.0013)continue;
+      if(pip(pt,b.pts)){hit=b;break;}
+      if(!hit&&hav(b.center,pt)<25)hit=b;
+    }
+    if(hit&&(hit.cat==='house'||hit.cat==='office'||hit.cat==='apartments'||!hit.named)){
+      hit.cat=cat;
+      if(p.tags.name) hit.name=p.tags.name, hit.named=true;
+      else if(!hit.named) hit.name=CATLABEL[cat];
+      hit.layer.setStyle(styleOf(hit));
+    }
+  }
 }
 
-/* ---------------- 選択と建物カード ---------------- */
+/* ---------------- 探索イベント定義 ---------------- */
+const LF=(a,b)=>Math.max(0,Math.round(RI(a,b)*D().loot*CTX.loot));       // 食料量
+function riskDmg(p,lo,hi){                                               // リスク判定→ダメージ量
+  if(!chance(clamp(p*D().risk*CTX.risk,0,.95))) return 0;
+  return Math.max(1,Math.round(RI(lo,hi)*D().dmg*(1+(S.day-1)*.05)));
+}
+const fixDmg=(lo,hi)=>Math.max(1,Math.round(RI(lo,hi)*D().dmg*(1+(S.day-1)*.05)));
+const E=(t,d,aL,aR,bL,bR)=>({t,d,ch:[{l:aL,r:aR},{l:bL,r:bR}]});
+
+const EVENTS={
+convenience:[
+ E('明かりの消えたコンビニ','自動ドアは半開きのまま止まっている。棚は荒らされているが、裏はまだ手つかずかもしれない。',
+  'レジ裏のバックヤードに侵入する',()=>({note:'段ボールの山から、まだ食べられる物を選り分けた。',food:LF(8,16),items:chance(.4)?[mkMat('日用品の詰め合わせ')]:[]}),
+  '放置されたATMをこじ開ける',()=>({note:'金属を叩く音が、静かな街に響き渡った。',items:[mkVal(),...(chance(.3)?[mkVal()]:[])],dmg:riskDmg(.7,8,18)})),
+ E('レジ横の吊り棚','レジ周りは物色済みだ。だが、天井近くの吊り棚と、床に散らばった雑誌の下は？',
+  '吊り棚とカウンター下を探す',()=>({note:'カップ麺と乾電池。悪くない。',food:LF(5,12),items:chance(.25)?[mkMat('乾電池')]:[]}),
+  '事務室の金庫に挑む',()=>({note:'重い扉をバールでこじる。',items:chance(.6)?[mkVal()]:[],food:LF(0,4),dmg:riskDmg(.5,6,14)})),
+],
+supermarket:[
+ E('荒らされた売り場','カートが転がる広い売り場。缶詰コーナーは浅く漁られているが、奥の精肉エリアには鎖がかかったままだ。',
+  '缶詰コーナーを漁る',()=>({note:'棚の奥から見落とされた缶詰を回収した。',food:LF(10,18)}),
+  '施錠された精肉エリアの裏口を破る',()=>({note:'冷え切ったバックヤード。保存の効く食料が山積みだ。',food:LF(22,38),dmg:riskDmg(.55,8,18)})),
+ E('バックヤードの搬入口','シャッターが少しだけ開いている。中からかすかに、冷蔵機の唸りが──いや、気のせいか。',
+  '隙間から滑り込む',()=>({note:'搬入待ちのコンテナから物資を抜き取った。',food:LF(12,22),items:chance(.2)?[mkMat('段ボール資材')]:[]}),
+  '搬入口をこじ開けて堂々と入る',()=>({note:'シャッターの音が響く。急いで積み込んだ。',food:LF(20,34),dmg:riskDmg(.6,7,16)})),
+],
+hardware:[
+ E('埃をかぶった売り場','工具の壁掛けはほぼ無事だ。園芸コーナーからは土の匂いがする。',
+  '工具コーナーで武器になりそうな物を探す',()=>({note:'手に馴染む重さを選んだ。',items:[pick([mkW('bar'),mkW('shovel'),mkW('knife')]),...(chance(.25)?[mkVal()]:[])]}),
+  '園芸コーナーで肥料や種を探す',()=>({note:'拠点の畑の足しになるかもしれない。',items:[mkMat('肥料と種'),...(chance(.4)?[mkMat('木材')]:[])],food:LF(0,3)})),
+],
+pharmacy:[
+ E('散乱するドラッグストア','棚は倒れ、日用品が床を埋めている。処方箋カウンターの鍵は、まだ生きている。',
+  '散乱した棚から日用品を拾う',()=>({note:'包帯や消耗品を安全にかき集めた。',items:[mkMedS(),...(chance(.35)?[mkMat('日用品の詰め合わせ')]:[])],food:LF(2,6)}),
+  '鍵のかかった処方箋カウンターを破る',()=>({note:'薬品棚から強力な医薬品を確保した。',items:[mkMedL(),...(chance(.5)?[mkMedS()]:[])],dmg:riskDmg(.45,6,15)})),
+],
+laundry:[
+ E('回り続けた洗濯機','電気が落ちる直前まで回っていたのだろう。扉の内側で、衣類が固まっている。',
+  '放置された洗濯機の中を探る',()=>({note:'使える布と衣類を確保した。',items:[mkMat('布'),...(chance(.4)?[mkMat('布')]:[])]}),
+  '忘れ物カゴと洗剤の空ボトルを集める',()=>({note:'容器はクラフトの基本だ。',items:[mkMat('容器'),...(chance(.3)?[mkVal()]:[])]})),
+],
+restaurant:[
+ E('冷え切ったファミレス','注文票が床に散っている。厨房の業務用冷蔵庫は、閉じたままだ。',
+  '厨房の業務用冷蔵庫をこじ開ける',()=>({note:'まだ無事な食材がぎっしり詰まっていた。',food:LF(16,28),dmg:riskDmg(.3,5,12)}),
+  '客席に残されたカバンを漁る',()=>({note:'誰かの日常が、そのまま置き去りにされていた。',items:chance(.55)?[mkVal()]:[],food:LF(2,6)})),
+],
+bar:[
+ E('カウンターだけの店','グラスは割れているが、棚の酒瓶は無事な物が多い。裏口の向こうはゴミ捨て場だ。',
+  '割れていない酒瓶を集める',()=>({note:'消毒にも、火炎瓶にも使える。',items:[mkMat('酒瓶'),...(chance(.5)?[mkMat('酒瓶')]:[])]}),
+  '裏口のゴミ捨て場を漁る',()=>({note:'期限切れ寸前の在庫が捨てられていた。',food:LF(3,8)})),
+],
+fastfood:[
+ E('ドライブスルーの窓','正面は板が打ち付けてある。だがドライブスルーの窓は、施錠が甘い。',
+  'ドライブスルーの窓から侵入する',()=>({note:'安全なルートで厨房へ。冷凍庫の中身を頂いた。',food:LF(8,16)}),
+  'スタッフ用更衣室のロッカーを開ける',()=>({note:'ロッカーの中に、従業員の私物。',items:[...(chance(.5)?[mkVal()]:[]),...(chance(.4)?[mkMat('布')]:[])],dmg:riskDmg(.25,4,10)})),
+],
+police:[
+ E('無人の交番','日誌はある日を境に途切れている。遺失物保管箱と、奥の武器庫。',
+  '遺失物保管箱を壊す',()=>({note:'届けられたまま、誰も取りに来なかった物たち。',items:[mkVal(),...(chance(.3)?[mkVal()]:[])]}),
+  '武器庫の分厚い扉に挑む',()=>({note:'轟音とともに扉が開いた。──音を聞きつけて、奴らが来る。',items:[chance(.4)?mkW('gun'):mkW('baton')],dmg:fixDmg(8,16)})),
+],
+hospital:[
+ E('消毒液の匂いの廊下','ナースステーションの薬棚。その先、地下へ降りる階段の表示──霊安室。',
+  'ナースステーションの薬棚を漁る',()=>({note:'医療品をまとめて確保した。',items:[mkMedL(),...(chance(.6)?[mkMedS()]:[])],dmg:riskDmg(.2,4,10)}),
+  '霊安室の奥へ進む',()=>({note:'冷たい静寂の奥に、誰かが隠した物資があった。',items:[mkVal(),mkMedL(),...(chance(.25)?[mkW('gun')]:[])],dmg:riskDmg(.75,12,26)})),
+],
+school:[
+ E('放課後のままの校舎','時間割は金曜のまま。保健室と、理科室・体育館。どちらを回る？',
+  '保健室のベッド周りを漁る',()=>({note:'救急箱と常備薬を回収した。',items:[mkMedS(),...(chance(.4)?[mkMedS()]:[])],food:LF(0,4)}),
+  '理科室で薬品を、体育館でスポーツ用品を探す',()=>({note:'薬品棚と体育倉庫を回った。',items:[...(chance(.5)?[mkW('bat')]:[]),mkMat('薬品類')],dmg:riskDmg(.3,4,10)})),
+],
+gas:[
+ E('止まった給油機','値段表示は最後の日のまま。併設の整備工場と、地下タンクの点検口。',
+  '併設の整備工場で工具を探す',()=>({note:'拠点の拡張に使えそうな工具一式。',items:[mkMat('古い工具'),...(chance(.35)?[mkW('bar')]:[])]}),
+  '地下タンクの残量を確認する',()=>({note:'ポンプを手で回し、残っていた燃料を汲み上げた。',items:[mkMat('燃料'),...(chance(.3)?[mkVal()]:[])],dmg:riskDmg(.35,5,12)})),
+],
+house:[
+ E('誰かの家','食卓には食べかけの朝食。時間だけが、この家を先に出て行った。',
+  'キッチンで保存食を探す',()=>({note:'戸棚から保存食を回収した。',food:LF(5,12)}),
+  '床下収納をこじ開ける',()=>({note:'畳の下、防湿シートの奥に、へそくりが眠っていた。',items:chance(.65)?[mkVal()]:[],food:LF(0,4),dmg:riskDmg(.2,3,8)})),
+ E('雨戸の閉まった平屋','庭の物干しに、洗濯物が乾いたまま揺れている。',
+  '勝手口から静かに入る',()=>({note:'台所と押し入れを手早く確認した。',food:LF(4,10),items:chance(.2)?[mkMat('布')]:[]}),
+  '仏間の引き出しまで漁る',()=>({note:'骨董の小物と、香典袋。……借りておく。',items:chance(.5)?[mkVal()]:[],dmg:riskDmg(.25,3,9)})),
+],
+apartments:[
+ E('高層マンションのエントランス','オートロックは死んでいる。管理人室の窓と、非常階段の扉。',
+  'エントランスの管理人室に侵入する',()=>({note:'マスターキーと備品を確保した。これで各戸が開けられる。',items:[mkMat('マスターキー'),...(chance(.3)?[mkVal()]:[])],food:LF(2,6)}),
+  '階段で上層階のペントハウスへ向かう',()=>({note:'息を切らして最上階へ。富裕層の部屋は、時が止まったように豪華だった。',items:[mkVal(),mkVal()],food:LF(4,10),dmg:fixDmg(6,12)})),
+],
+hotel:[
+ E('スイートの扉','分厚い扉の奥、スイートルーム。上客が残した私物。豪華な部屋ほど、静けさが、深く沈んでいた。',
+  '居間だけ漁る',()=>({note:'ミニバーと戸棚から回収した。',food:LF(4,9),items:chance(.25)?[mkVal()]:[]}),
+  '寝室の金庫へ',()=>({note:'客室金庫から、高級品と現金。',food:LF(5,10),items:[mkVal()],dmg:riskDmg(.4,7,16)})),
+ E('無人のフロント','ルームキーの棚。リネン室の扉は開いている。客室のロッカーは、階を追うごとに数が増える。',
+  'リネン室で清潔な布を探す',()=>({note:'シーツとタオル。布はいくらあってもいい。',items:[mkMat('布'),...(chance(.5)?[mkMat('布')]:[])]}),
+  '宿泊客のロッカーや金庫を順番に壊す',()=>({note:'一つ、また一つ。金属音が廊下に反響する。',items:[mkVal(),...(chance(.35)?[mkVal()]:[])],dmg:riskDmg(.6,8,18)})),
+],
+arcade:[
+ E('沈黙のゲームセンター','筐体の明かりは全て落ちた。景品カウンターと、壁際の両替機。',
+  '景品カウンターの裏を漁る',()=>({note:'菓子の景品と、誰かの置き忘れ。',food:LF(6,12),items:chance(.3)?[mkVal()]:[]}),
+  '両替機を工具でこじ開ける',()=>({note:'転がり出る硬貨──今や、ただの金属だ。だがパーツは使える。',items:[mkMat('金属パーツ'),...(chance(.3)?[mkMat('金属パーツ')]:[])],dmg:riskDmg(.4,5,12)})),
+],
+karaoke:[
+ E('歌の消えた個室','防音扉が並ぶ薄暗い廊下。部屋のいくつかには、荷物が残っている。',
+  '個室に放置された荷物を漁る',()=>({note:'ドリンクバーの残りと、忘れ物。',food:LF(4,9),items:chance(.4)?[pick([mkVal(),mkMat('布'),mkMedS()])]:[]}),
+  '防音扉を閉めて安全に休憩する',()=>({note:'完全な静寂。久しぶりに、心臓の音だけを聞いた。',hp:RI(8,14),time:2})),
+],
+temple:[
+ E('静かな境内','ここだけは、あの日の前と同じ静けさだった。物置小屋と、炊き出し用の倉庫。',
+  '境内の物置小屋を開ける',()=>({note:'木材と古い道具。手入れは行き届いていた。',items:[mkMat('木材'),...(chance(.4)?[mkMat('古い工具')]:[])]}),
+  '炊き出し用の大鍋を探す',()=>({note:'見つけた。これがあれば、拠点で大量の煮炊きができる。',items:[mkMat('大鍋')],food:LF(0,4)})),
+],
+construction:[
+ E('止まった工事現場','クレーンは空を指したまま。プレハブ事務所と、放置された重機。',
+  'プレハブの現場事務所を漁る',()=>({note:'安全靴、ヘルメット、それに周辺の図面。使える。',items:[mkMat('図面'),...(chance(.5)?[mkMat('日用品の詰め合わせ')]:[])],food:LF(1,5)}),
+  '放置された重機からバッテリーを外す',()=>({note:'重い。だが拠点の電源になる。',items:[mkMat('重機バッテリー')],dmg:riskDmg(.35,6,14)})),
+],
+office:[
+ E('止まったオフィス','鳴らない電話と、置き去りの私物。給湯室と、施錠された役員室。',
+  '給湯室と休憩室を漁る',()=>({note:'買い置きの菓子とインスタント食品。',food:LF(4,10)}),
+  '役員室の扉をこじ開ける',()=>({note:'重厚な机の引き出しに、それなりの物が。',items:chance(.6)?[mkVal()]:[],dmg:riskDmg(.3,4,10)})),
+],
+};
+
+/* ---------------- 汎用ランダムイベント ---------------- */
+const GENERIC=[
+ E('暗闇','中は真っ暗で何も見えない。空気は淀み、奥行きすら掴めない。',
+  'スマホのライトをつけて進む',()=>({note:'光の輪の中に、物資が浮かび上がる。──だが光は、こちらの居場所も教えてしまう。',food:LF(8,16),items:chance(.4)?[pick([mkVal(),mkMedS(),mkMat('容器')])]:[],dmg:riskDmg(.65,8,18)}),
+  '暗闇のまま手探りで進む',()=>({note:'指先の感触だけを頼りに、掴めた物だけ持ち帰った。',food:LF(2,7)})),
+ E('焼け焦げた内部','床が抜け落ちそうだ。壁は焼け、煙の匂いがまだ残っている。',
+  '危険を承知で奥へ進む',()=>({note:'焼け残った奥の区画に、手つかずの物資があった。',items:[pick([mkMat('金属パーツ'),mkVal()]),...(chance(.3)?[mkVal()]:[])],dmg:fixDmg(4,10)}),
+  '手前だけ漁って引き返す',()=>({note:'欲はかかない。それが長生きのコツだ。',food:LF(1,5)})),
+ E('張られた罠','入口の内側に、テグスと空き缶。誰かが意図的に罠を張っている。──守る価値のある何かが、奥にある証拠だ。',
+  '罠を解除して奥の物資をいただく',()=>chance(.55)?{note:'テグスを切り、罠の主の備蓄を頂いた。',food:LF(10,20),items:[mkVal()]}:{note:'指が滑った。仕掛けが作動する──！',dmg:fixDmg(10,22)},
+  '触れずに立ち去る',()=>({note:'君子危うきに近寄らず。',food:0})),
+ E('動かされた家具','不自然に動かされた家具の裏に、誰かのリュックが押し込まれている。',
+  '中身をすべて奪う',()=>({note:'ぎっしりと詰まった備蓄。……持ち主は、戻ってこられなかったのだろう。',food:LF(14,26),items:chance(.5)?[mkVal()]:[],dmg:riskDmg(.15,5,12)}),
+  '持ち主の帰還や罠を警戒して触らない',()=>({note:'そのままにしておいた。それが正しかったのかは、わからない。',food:0})),
+ E('血文字の扉','壁に血文字で『あけるな』。厳重に打ち付けられた扉が、廊下の奥にある。',
+  '警告を無視して開ける',()=>chance(.45)?{note:'扉の向こうから、折り重なった影がなだれ込んでくる──！',dmg:fixDmg(14,30)}:{note:'……誰かの備蓄庫だ。警告は、これを守るためのものだった。',food:LF(20,35),items:[mkVal(),...(chance(.5)?[mkVal()]:[]),...(chance(.4)?[mkMedL()]:[])]},
+  '従う',()=>({note:'書いた人間の気持ちを、無下にはできなかった。',food:0})),
+ E('誰かの咳払い','奥から、押し殺した咳払いが聞こえる。──生きている人間だ。',
+  '声をかける',()=>{const roll=Math.random();
+    if(roll<.5)return{note:'警戒しながらも、生存者は物々交換に応じた。',food:LF(8,15),items:chance(.5)?[mkMedS()]:[]};
+    if(roll<.8)return{note:'返事はなかった。気配は、裏口から遠ざかっていった。',food:0};
+    return{note:'「悪く思うな」──刃物を突きつけられ、食料を奪われた。',loseFood:.5};},
+  '息を殺して立ち去る',()=>({note:'関わらない。それも一つの生存戦略だ。',food:0})),
+ E('食事中のゾンビ','数体のゾンビが、何かの死体に夢中になっている。こちらには気づいていない。',
+  '気づかれないように背後からアイテムだけ盗む',()=>({note:'死体の持ち物を、音もなく抜き取った。',items:[pick([mkVal(),mkMedS(),mkMat('布')])],food:LF(3,8),dmg:riskDmg(.15,8,18)}),
+  '奇襲をかけて確実に始末する',()=>({note:'背後から一体ずつ。汗だくになったが、この区画は安全になった。',dmg:fixDmg(3,7),food:LF(6,12),items:chance(.35)?[mkVal()]:[]})),
+ E('ガラス越しの群れ','ガラス扉の向こうに、大量のゾンビがひしめいている。ガラスが軋む音がする。',
+  '扉が破られる前に急いで周囲だけ漁る',()=>({note:'ガラスの軋みを背に、掴める物だけ掴んだ。',food:LF(8,16),items:chance(.3)?[mkVal()]:[],dmg:riskDmg(.3,8,18)}),
+  '危険すぎるため即座に撤退する',()=>({note:'あの数は無理だ。命あっての物種。',food:0})),
+ E('うずくまる影','部屋の隅で、ゾンビがうずくまって動かない。眠っているのか──死んでいるのか。',
+  '息を殺して間をすり抜ける',()=>chance(clamp(.35*D().risk*CTX.risk,0,.9))?{note:'床板が、鳴いた。影が一斉に顔を上げる──！',dmg:fixDmg(12,24)}:{note:'心臓が破れそうな数分間。だが、奥の物資は頂いた。',food:LF(10,18),items:chance(.5)?[mkVal()]:[]},
+  '一体ずつ確実に処理する',()=>({note:'眠りから覚める前に。確実に。',dmg:fixDmg(4,8),food:LF(6,12)})),
+];
+
+/* ---------------- モーダル ---------------- */
+function showModal(html,bad=false){
+  const m=$('modal'); m.className=bad?'bad':''; m.innerHTML=html;
+  $('modalWrap').classList.add('show');
+}
+function hideModal(){ $('modalWrap').classList.remove('show'); }
+function addBtn(parent,label,fn,extra=''){
+  const b=document.createElement('button'); b.className='btn '+extra; b.innerHTML=label;
+  b.onclick=fn; parent.appendChild(b); return b;
+}
+
+/* ---------------- 探索フロー ---------------- */
+function startExplore(b){
+  hideCard();
+  showModal(`<h2>${b.name}</h2><div class="body">${CATLABEL[b.cat]}の前に立つ。どう踏み込む？</div>`);
+  const m=$('modal');
+  addBtn(m,'時間をかけて静かに隅々まで探す<small>時間 -3h ／ 危険：低</small>',()=>{CTX.risk=.35;CTX.loot=1;CTX.time=3;runEvent(b);});
+  addBtn(m,'物音を立てて急いで漁る<small>時間 -1h ／ 収穫増 ／ 危険：大</small>',()=>{CTX.risk=1.9;CTX.loot=1.35;CTX.time=1;runEvent(b);});
+  addBtn(m,'外から様子だけ窺い、立ち去る<small>時間 -1h ／ 安全</small>',()=>{
+    hideModal(); passTime(1); toast('危険を冒す価値は無いと判断した'); hud(); save(); });
+}
+function runEvent(b){
+  const pool=EVENTS[b.cat]||EVENTS.office;
+  const ev=chance(.32)?pick(GENERIC):pick(pool);
+  showModal(`<h2>${ev.t}</h2><div class="body">${ev.d}</div>`);
+  const m=$('modal');
+  ev.ch.forEach(c=>addBtn(m,c.l,()=>resolveEvent(ev,c,b)));
+}
+function resolveEvent(ev,c,b){
+  const o=c.r();
+  const lines=[];
+  if(o.food){ applyFood(o.food); lines.push(`食料+${o.food}`); }
+  if(o.hp){ S.hp=clamp(S.hp+o.hp,0,100); lines.push(`体力+${o.hp}`); }
+  if(o.loseFood){ const l=Math.floor(S.food*o.loseFood); S.food-=l; lines.push(`<span style="color:var(--danger)">食料-${l}</span>`); }
+  if(o.dmg){
+    const w=bestWeapon();
+    let real=o.dmg;
+    if(w){ real=Math.max(1,Math.round(o.dmg-w.atk*R(.3,.7)));
+      w.dur--; if(w.dur<=0){S.inv.splice(S.inv.indexOf(w),1); lines.push(`<span style="color:var(--ink-soft)">${w.n}が壊れた</span>`);} }
+    S.hp=clamp(S.hp-real,0,100);
+    lines.push(`<span style="color:var(--danger)">${w?w.n+'で応戦　':''}体力-${real}</span>`);
+  }
+  (o.items||[]).forEach(it=>{
+    if(S.inv.length<MAXSLOT){ S.inv.push(it); lines.push(`${it.n}×1`); }
+    else lines.push(`<span style="color:var(--ink-soft)">${it.n}（枠が足りず置いてきた）</span>`);
+  });
+  if(!lines.length) lines.push('得た物は、何もなかった。');
+  S.explored[b.id]=S.hours;
+  b.layer.setStyle(styleOf(b)); addXmark(b);
+  passTime((o.time||0)+CTX.time);
+  CTX.risk=1;CTX.loot=1;CTX.time=0;
+  hud(); save();
+  showModal(`<h2>${ev.t}</h2><div class="body">${o.note||''}</div><div class="rw">${lines.join('<br>')}</div>`);
+  addBtn($('modal'),'続ける',()=>{ hideModal(); checkDeath(); });
+}
+function reScavenge(b){
+  hideCard();
+  const f=LF(0,3);
+  if(f){ applyFood(f); toast(`残り物をかき集めた（食料+${f}）`,'gain'); }
+  else toast('もう、めぼしい物は残っていない');
+  passTime(1); hud(); save();
+}
+
+/* ---------------- 死亡と引継ぎ ---------------- */
+function checkDeath(){
+  if(S.hp>0)return false;
+  S.phase='dead'; S.busy=false; hideCard();
+  S.best=Math.max(S.best,S.day);
+  store.set('pz2_best',S.best);
+  showModal(
+    `<h2>死　亡</h2>
+     <div class="body">力尽きた。生き延びた日数：<b>Day ${S.day}</b>（最高記録 Day ${S.best}）<br>
+     手持ちのアイテムと食料は、すべて失われた。<br>
+     だが拠点「${S.base.name}」と備蓄は、まだそこにある。</div>`,true);
+  addBtn($('modal'),'拠点を引き継いで、やり直す',respawn);
+  save();
+  return true;
+}
+function respawn(){
+  S.hp=100; S.food=25; S.inv=[]; S.day=1; S.hours=0;   // 非常食25を持って再出発（詰み防止）
+  S.explored={};   // 日数リセットに伴い探索状況も新規に（街は時間で回復した扱い）
+  buildings.forEach(b=>{ b.layer.setStyle(styleOf(b)); if(b.x){map.removeLayer(b.x);b.x=null;} });
+  S.pos=L.latLng(S.base.lat,S.base.lng); S.curB=S.base.id;
+  S.phase='playing';
+  if(playerMk)playerMk.setLatLng(S.pos);
+  map.setView(S.pos,Math.max(map.getZoom(),16));
+  hideModal(); hud(); save();
+  toast('別の生存者として、同じ街でやり直す');
+  openBase();
+}
+
+/* ---------------- 建物スタイル・選択カード ---------------- */
+const STYLE_N={color:'#6b6557',weight:1,fillColor:'#8a8378',fillOpacity:.34};
+const STYLE_S={color:'#3a66b0',weight:1.6,fillColor:'#5b8dd9',fillOpacity:.65};
+const STYLE_E={color:'#55503f',weight:1,fillColor:'#403b30',fillOpacity:.5};
+const STYLE_B={color:'#1f5a40',weight:1.6,fillColor:'#2f6e52',fillOpacity:.55};
+function styleOf(b){
+  if(S.base&&b.id===S.base.id)return STYLE_B;
+  if(isExplored(b.id))return STYLE_E;
+  return STYLE_N;
+}
+function addXmark(b){
+  if(b.x)return;
+  b.x=L.marker(b.center,{interactive:false,icon:L.divIcon({className:'',html:'<div class="xmark">×</div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);
+}
 function select(b){
-  if(S.busy) return;
-  if(selB && selB!==b) selB.layer.setStyle(styleOf(selB));
-  selB=b;
-  b.layer.setStyle(STYLE_S);
+  if(S.busy)return;
+  if(selB&&selB!==b)selB.layer.setStyle(styleOf(selB));
+  selB=b; b.layer.setStyle(STYLE_S);
   showCard(b);
 }
-function deselect(){
-  if(selB){ selB.layer.setStyle(styleOf(selB)); selB=null; }
-}
+function deselect(){ if(selB){selB.layer.setStyle(styleOf(selB));selB=null;} }
 function hideCard(){ $('bcard').classList.remove('show'); deselect(); }
 
 function showCard(b){
   const c=$('bcard'); c.innerHTML='';
   const h=document.createElement('h2');
-  h.textContent = (S.base&&b.id===S.base.id) ? `🏠 ${b.name}（拠点）` : b.name;
+  h.textContent=(S.base&&b.id===S.base.id)?`🏠 ${b.name}（拠点）`:b.name;
   const sub=document.createElement('div'); sub.className='sub';
   sub.textContent=`${CATLABEL[b.cat]} ・ 約${b.area.toLocaleString()}㎡`;
   c.append(h,sub);
-
   if(S.phase==='chooseBase'){
-    addBtn(c,'ここを拠点にする',()=>setBase(b));
+    const btn=document.createElement('button'); btn.className='btn'; btn.textContent='ここを拠点にする';
+    btn.onclick=()=>setBase(b); c.appendChild(btn);
   }
   else if(S.phase==='playing'){
     if(b.id===S.curB){
-      if(S.base && b.id===S.base.id){
-        addBtn(c,'拠点メニューを開く',()=>{hideCard();openBase();});
-      } else if(S.explored.includes(b.id)){
-        addBtn(c,'もう一度漁る（残りわずか）',()=>reScavenge(b));
-      } else {
-        addBtn(c,'探索する',()=>{hideCard(); showEvent(pick(EVENTS[b.cat]), b);});
-      }
-    } else {
-      const dist=Math.round(hav(S.pos,b.center)*1.3);
-      const cost=Math.max(1,Math.round(dist/35));
+      if(S.base&&b.id===S.base.id) addBtn2(c,'拠点メニューを開く',()=>{hideCard();openBase();});
+      else if(isExplored(b.id)) addBtn2(c,'もう一度漁る（残りわずか）',()=>reScavenge(b));
+      else addBtn2(c,'探索する',()=>startExplore(b));
+    }else{
+      const route=findRoute(S.pos,b.center);
+      const cost=Math.max(1,Math.round(route.dist/35*D().foodCost));
       const cd=document.createElement('div'); cd.className='cost';
-      cd.innerHTML=`道のり${dist.toLocaleString()}m ・ <em>食料-${cost}</em>`;
+      cd.innerHTML=`道のり${route.dist.toLocaleString()}m ・ <em>食料-${cost}</em>${isExplored(b.id)?'<br><small style="font-weight:400;color:var(--ink-soft)">探索済み（時間経過で物資が戻る）</small>':''}`;
       c.appendChild(cd);
-      addBtn(c,(S.base&&b.id===S.base.id)?'拠点へ戻る':'向かう',()=>move(b,dist,cost));
+      addBtn2(c,(S.base&&b.id===S.base.id)?'拠点へ戻る':'向かう',()=>move(b,route,cost));
     }
   }
-  addBtn(c,'閉じる',hideCard,'ghost');
+  addBtn2(c,'閉じる',hideCard,'ghost');
   c.classList.add('show');
 }
-function addBtn(parent,label,fn,extra=''){
-  const b=document.createElement('button'); b.className='btn '+extra; b.textContent=label;
+function addBtn2(parent,label,fn,extra=''){
+  const b=document.createElement('button'); b.className='btn '+extra; b.innerHTML=label;
   b.onclick=fn; parent.appendChild(b); return b;
-}
-function reScavenge(b){
-  hideCard();
-  const f=RI(0,3);
-  if(f){ applyFood(f); toast(`残り物をかき集めた（食料+${f}）`,'gain'); }
-  else toast('もう、めぼしい物は残っていない');
-  passTime(1); hud(); save();
-  encounter(.15);
 }
 
 /* ---------------- 移動 ---------------- */
-async function move(b, dist, cost){
-  if(S.busy) return;
+async function move(b,route,cost){
+  if(S.busy)return;
   S.busy=true; hideCard();
-  let coords=[S.pos, b.center];
-  try{
-    const u=`https://router.project-osrm.org/route/v1/foot/${S.pos.lng},${S.pos.lat};${b.center.lng},${b.center.lat}?overview=full&geometries=geojson`;
-    const res=await Promise.race([fetch(u), new Promise((_,rj)=>setTimeout(rj,2500))]);
-    const j=await res.json();
-    if(j.routes&&j.routes[0]) coords=j.routes[0].geometry.coordinates.map(c=>L.latLng(c[1],c[0]));
-  }catch(e){}
-  await animateAlong(coords, 1500);
+  await animateAlong(route.coords,1500);
   S.pos=b.center; S.curB=b.id;
   applyFood(-cost);
-  passTime(Math.max(1, Math.round(dist/800)));
+  passTime(Math.max(1,Math.round(route.dist/800)));
   hud(); save();
   S.busy=false;
-  if(checkDeath()) return;
-  if(S.base && b.id===S.base.id){ arriveBase(); }
-  else { encounter(.25); if(S.phase==='playing') select(b); }
+  if(checkDeath())return;
+  if(S.base&&b.id===S.base.id) arriveBase();
+  else select(b);
 }
-function animateAlong(coords, dur){
+function animateAlong(coords,dur){
   return new Promise(res=>{
     const cum=[0];
-    for(let i=1;i<coords.length;i++) cum.push(cum[i-1]+hav(coords[i-1],coords[i]));
-    const total=cum[cum.length-1]||1, t0=performance.now();
+    for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+hav(coords[i-1],coords[i]));
+    const total=cum[cum.length-1]||1,t0=performance.now();
     function step(t){
-      const p=Math.min(1,(t-t0)/dur), dT=p*total;
-      let i=1; while(i<cum.length && cum[i]<dT) i++;
+      const p=Math.min(1,(t-t0)/dur),dT=p*total;
+      let i=1; while(i<cum.length&&cum[i]<dT)i++;
       let ll;
-      if(i>=coords.length) ll=coords[coords.length-1];
+      if(i>=coords.length)ll=coords[coords.length-1];
       else{
-        const a=coords[i-1], b=coords[i];
+        const a=coords[i-1],c=coords[i];
         const seg=(dT-cum[i-1])/((cum[i]-cum[i-1])||1);
-        ll=L.latLng(a.lat+(b.lat-a.lat)*seg, a.lng+(b.lng-a.lng)*seg);
+        ll=L.latLng(a.lat+(c.lat-a.lat)*seg,a.lng+(c.lng-a.lng)*seg);
       }
       playerMk.setLatLng(ll);
       map.panTo(ll,{animate:false});
-      if(p<1) requestAnimationFrame(step); else res();
+      if(p<1)requestAnimationFrame(step); else res();
     }
     requestAnimationFrame(step);
   });
@@ -636,72 +874,73 @@ function animateAlong(coords, dur){
 
 /* ---------------- 拠点 ---------------- */
 function placeBaseMarker(ll){
-  if(baseMk) baseMk.setLatLng(ll);
+  if(baseMk)baseMk.setLatLng(ll);
   else baseMk=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="pmarker">🏠</div>',iconSize:[26,26],iconAnchor:[13,22]})}).addTo(map);
 }
 function setBase(b){
-  S.base={id:b.id, lat:b.center.lat, lng:b.center.lng, name:b.name};
+  S.base={id:b.id,lat:b.center.lat,lng:b.center.lng,name:b.name};
   S.pos=b.center; S.curB=b.id; S.phase='playing';
   b.layer.setStyle(STYLE_B);
   placeBaseMarker(b.center);
-  if(!playerMk) playerMk=L.marker(S.pos,{interactive:false,zIndexOffset:1000,
+  if(!playerMk)playerMk=L.marker(S.pos,{interactive:false,zIndexOffset:1000,
     icon:L.divIcon({className:'',html:'<div class="pmarker">📍</div>',iconSize:[26,26],iconAnchor:[13,24]})}).addTo(map);
   hideCard(); guideOff();
   ['daybox','invPanel','statsBox'].forEach(id=>$(id).style.display='');
   hud(); save();
   showModal(
     `<h2>拠点を確保した</h2>
-     <div class="body">「${b.name}」を拠点に定めた。<br><br>
-     周囲の建物をタップして「向かう」→「探索する」で物資を集めよう。<br>
-     移動には食料を消費する。食料が尽きると体力が削られていく。<br>
-     拠点に戻ると手持ちの食料はすべて備蓄に納められ、備蓄から補給して再出発できる。<br>
+     <div class="body">「${b.name}」を拠点に定めた。（難易度：${D().label}）<br><br>
+     建物をタップ →「向かう」→「探索する」で物資を集めよう。<br>
+     探索では踏み込み方と、その場での選択が生死を分ける。<br>
+     拠点に戻ると手持ちの食料はすべて備蓄され、補給して再出発できる。<br>
+     探索済みの建物も、時間が経てば物資が戻る。<br>
      体力が0になればそのキャラクターは死ぬ。──だが、拠点は残る。</div>`);
   addBtn($('modal'),'生き延びる',hideModal);
 }
 function arriveBase(){
   const moved=S.food;
   if(moved>0){ S.stash.food+=moved; S.food=0; toast(`食料${moved}を備蓄に納めた`,'gain'); }
-  hud(); save();
-  openBase();
+  hud(); save(); openBase();
 }
-function stashValCount(){ return S.stash.items.filter(i=>i.t==='貴重品').length; }
-function consumeStashVal(n){
-  for(let i=S.stash.items.length-1; i>=0 && n>0; i--)
-    if(S.stash.items[i].t==='貴重品'){ S.stash.items.splice(i,1); n--; }
+function stashCount(pred){ return S.stash.items.filter(pred).length; }
+function consumeStash(pred,n){
+  for(let i=S.stash.items.length-1;i>=0&&n>0;i--)
+    if(pred(S.stash.items[i])){S.stash.items.splice(i,1);n--;}
 }
+const isV=i=>i.t==='貴重品';
 function openBase(){
   const m=$('modal');
+  const vCnt=stashCount(isV);
+  const bottleCnt=stashCount(i=>i.n==='酒瓶'), clothCnt=stashCount(i=>i.n==='布');
   let html=`<h2>拠点 ─ ${S.base.name}</h2>
     <div class="baseSec">備　蓄</div>
-    <div class="baseRow"><span>食料の備蓄：<b>${S.stash.food}</b>（手持ち ${S.food}/100）</span>
-      <button id="bSupply">補給する</button></div>
-    <div class="baseRow"><span>${S.upgrades.clinic?'回復室で休む（-8h／備蓄食料-8／体力+45）':'休む（-8h／備蓄食料-12／体力+20）'}</span>
-      <button id="bRest">休む</button></div>
+    <div class="baseRow"><span>食料の備蓄：<b>${S.stash.food}</b>（手持ち ${S.food}/100）</span><button id="bSupply">補給する</button></div>
+    <div class="baseRow"><span>${S.upgrades.clinic?'回復室で休む（-8h／備蓄食料-8／体力+45）':'休む（-8h／備蓄食料-12／体力+20）'}</span><button id="bRest">休む</button></div>
     <div class="baseSec">手持ちの品（預ける）</div>`;
-  if(S.inv.length===0) html+=`<div class="baseRow"><span style="color:var(--ink-soft)">なし</span></div>`;
-  S.inv.forEach((it,i)=>{ html+=`<div class="baseRow"><span>${it.n}<small>（${it.t}）</small></span><button data-dep="${i}">預ける</button></div>`; });
+  if(S.inv.length===0)html+=`<div class="baseRow"><span style="color:var(--ink-soft)">なし</span></div>`;
+  S.inv.forEach((it,i)=>{html+=`<div class="baseRow"><span>${it.n}<small>（${it.t}）</small></span><button data-dep="${i}">預ける</button></div>`;});
   html+=`<div class="baseSec">備蓄の品（持ち出す）</div>`;
-  if(S.stash.items.length===0) html+=`<div class="baseRow"><span style="color:var(--ink-soft)">なし</span></div>`;
-  S.stash.items.forEach((it,i)=>{ html+=`<div class="baseRow"><span>${it.n}<small>（${it.t}）</small></span><button data-wd="${i}">持ち出す</button></div>`; });
-  html+=`<div class="baseSec">拡　張（備蓄の貴重品 ${stashValCount()}個）</div>`;
+  if(S.stash.items.length===0)html+=`<div class="baseRow"><span style="color:var(--ink-soft)">なし</span></div>`;
+  S.stash.items.forEach((it,i)=>{html+=`<div class="baseRow"><span>${it.n}<small>（${it.t}）</small></span><button data-wd="${i}">持ち出す</button></div>`;});
+  html+=`<div class="baseSec">拡　張（備蓄の貴重品 ${vCnt}個）</div>`;
   html+= S.upgrades.workbench
-    ? `<div class="baseRow"><span>🔨 作業台：釘バットを作る（貴重品×2）</span><button id="bCraft">作る</button></div>`
-    : `<div class="baseRow"><span>作業台を建設（貴重品×3）</span><button id="bWb">建設</button></div>`;
+    ?`<div class="baseRow"><span>🔨 釘バットを作る（貴重品×2）</span><button id="bCraft">作る</button></div>
+      <div class="baseRow"><span>🔨 火炎瓶を作る（酒瓶×1＋布×1）在庫:酒瓶${bottleCnt}/布${clothCnt}</span><button id="bMolo">作る</button></div>`
+    :`<div class="baseRow"><span>作業台を建設（貴重品×3）</span><button id="bWb">建設</button></div>`;
   html+= S.upgrades.clinic
-    ? `<div class="baseRow"><span>⛑ 回復室：建設済み（休息の効果が上がった）</span></div>`
-    : `<div class="baseRow"><span>回復室を建設（貴重品×4）</span><button id="bCl">建設</button></div>`;
+    ?`<div class="baseRow"><span>⛑ 回復室：建設済み（休息の効果が上がった）</span></div>`
+    :`<div class="baseRow"><span>回復室を建設（貴重品×4）</span><button id="bCl">建設</button></div>`;
   showModal(html);
   addBtn(m,'閉じて出発する',hideModal);
-
   $('bSupply').onclick=()=>{
-    const take=Math.min(100-S.food, Math.min(60,S.stash.food));
-    if(take<=0){ toast(S.stash.food<=0?'備蓄が空だ':'これ以上持てない'); return; }
+    const take=Math.min(100-S.food,Math.min(60,S.stash.food));
+    if(take<=0){toast(S.stash.food<=0?'備蓄が空だ':'これ以上持てない');return;}
     S.stash.food-=take; S.food+=take;
     toast(`食料${take}を補給した`,'gain'); hud(); save(); openBase();
   };
   $('bRest').onclick=()=>{
     const need=S.upgrades.clinic?8:12, heal=S.upgrades.clinic?45:20;
-    if(S.stash.food<need){ toast(`備蓄食料が足りない（${need}必要）`); return; }
+    if(S.stash.food<need){toast(`備蓄食料が足りない（${need}必要）`);return;}
     S.stash.food-=need; S.hp=clamp(S.hp+heal,0,100); passTime(8);
     toast(`休息をとった（体力+${heal}）`,'gain'); hud(); save(); openBase();
   };
@@ -710,82 +949,76 @@ function openBase(){
     toast(`${it.n}を預けた`); hud(); save(); openBase();
   });
   m.querySelectorAll('[data-wd]').forEach(el=>el.onclick=()=>{
-    if(S.inv.length>=MAXSLOT){ toast('手持ちの枠がいっぱいだ'); return; }
+    if(S.inv.length>=MAXSLOT){toast('手持ちの枠がいっぱいだ');return;}
     const it=S.stash.items.splice(+el.dataset.wd,1)[0]; S.inv.push(it);
     toast(`${it.n}を持ち出した`); hud(); save(); openBase();
   });
-  const wb=$('bWb'); if(wb) wb.onclick=()=>{
-    if(stashValCount()<3){ toast('貴重品が足りない（3個必要）'); return; }
-    consumeStashVal(3); S.upgrades.workbench=true;
+  const wb=$('bWb'); if(wb)wb.onclick=()=>{
+    if(stashCount(isV)<3){toast('貴重品が足りない（3個必要）');return;}
+    consumeStash(isV,3); S.upgrades.workbench=true;
     toast('作業台を建設した','gain'); save(); openBase();
   };
-  const cl=$('bCl'); if(cl) cl.onclick=()=>{
-    if(stashValCount()<4){ toast('貴重品が足りない（4個必要）'); return; }
-    consumeStashVal(4); S.upgrades.clinic=true;
+  const cl=$('bCl'); if(cl)cl.onclick=()=>{
+    if(stashCount(isV)<4){toast('貴重品が足りない（4個必要）');return;}
+    consumeStash(isV,4); S.upgrades.clinic=true;
     toast('回復室を建設した','gain'); save(); openBase();
   };
-  const cr=$('bCraft'); if(cr) cr.onclick=()=>{
-    if(stashValCount()<2){ toast('貴重品が足りない（2個必要）'); return; }
-    consumeStashVal(2);
-    const w=mkW('nail');
-    if(S.inv.length<MAXSLOT){ S.inv.push(w); toast('釘バットを作り、手に取った','gain'); }
-    else{ S.stash.items.push(w); toast('釘バットを作り、備蓄に置いた','gain'); }
-    hud(); save(); openBase();
+  const cr=$('bCraft'); if(cr)cr.onclick=()=>{
+    if(stashCount(isV)<2){toast('貴重品が足りない（2個必要）');return;}
+    consumeStash(isV,2); giveOrStash(mkW('nail'),'釘バット'); openBase();
+  };
+  const mo=$('bMolo'); if(mo)mo.onclick=()=>{
+    if(stashCount(i=>i.n==='酒瓶')<1||stashCount(i=>i.n==='布')<1){toast('素材が足りない（酒瓶×1＋布×1）');return;}
+    consumeStash(i=>i.n==='酒瓶',1); consumeStash(i=>i.n==='布',1);
+    giveOrStash(mkW('molotov'),'火炎瓶'); openBase();
   };
 }
+function giveOrStash(it,label){
+  if(S.inv.length<MAXSLOT){S.inv.push(it);toast(`${label}を作り、手に取った`,'gain');}
+  else{S.stash.items.push(it);toast(`${label}を作り、備蓄に置いた`,'gain');}
+  hud(); save();
+}
 
-/* ---------------- ガイド ---------------- */
-let guideT=null;
-function guide(msg){ const g=$('guide'); g.textContent=msg; g.classList.add('show'); }
-function guideOff(){ $('guide').classList.remove('show'); }
-
-/* ---------------- セーブ / ロード ---------------- */
+/* ---------------- ガイド・セーブ ---------------- */
+function guide(msg){const g=$('guide');g.textContent=msg;g.classList.add('show');}
+function guideOff(){$('guide').classList.remove('show');}
 function save(){
-  if(!S.base) return;
-  localStorage.setItem('pz_save', JSON.stringify({
-    hp:S.hp, food:S.food, inv:S.inv, day:S.day, hours:S.hours,
-    base:S.base, stash:S.stash, upgrades:S.upgrades, explored:S.explored,
-    pos:{lat:S.pos.lat,lng:S.pos.lng}, curB:S.curB, best:S.best, dead:S.phase==='dead'
+  if(!S.base)return;
+  store.set('pz2_save',JSON.stringify({
+    diff:S.diff,hp:S.hp,food:S.food,inv:S.inv,day:S.day,hours:S.hours,
+    base:S.base,stash:S.stash,upgrades:S.upgrades,explored:S.explored,
+    pos:{lat:S.pos.lat,lng:S.pos.lng},curB:S.curB,best:S.best,dead:S.phase==='dead'
   }));
 }
-function loadSave(){
-  try{ return JSON.parse(localStorage.getItem('pz_save')); }catch(e){ return null; }
-}
+function loadSave(){ try{return JSON.parse(store.get('pz2_save'));}catch(e){return null;} }
 
-/* ---------------- マップ初期化 ---------------- */
-function initMap(center, zoom=17){
-  map=L.map('map',{zoomControl:true}).setView(center, zoom);
+/* ---------------- マップ初期化・開始 ---------------- */
+function initMap(center,zoom=17){
+  canvasR=L.canvas({padding:.4});
+  map=L.map('map',{zoomControl:true,renderer:canvasR}).setView(center,zoom);
   map.zoomControl.setPosition('bottomright');
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(map);
-  map.on('click', hideCard);
-  map.on('moveend', ()=>{ clearTimeout(mvTimer); mvTimer=setTimeout(loadBuildings, 700); });
-  loadBuildings();
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    {maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+  map.on('click',hideCard);
+  map.on('moveend',()=>{clearTimeout(mvTimer);mvTimer=setTimeout(loadArea,500);});
+  loadArea();
 }
-
-/* ---------------- スタートフロー ---------------- */
-function beginNew(center){
+document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.dbtn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); S.diff=b.dataset.d;
+});
+$('btnStart').onclick=()=>{
   $('startOv').style.display='none';
   S.phase='chooseBase';
-  initMap(center);
-  guide('拠点にする建物をタップして選ぼう');
-}
-$('btnTokyo').onclick=()=>beginNew(TOKYO);
-$('btnGeo').onclick=()=>{
-  if(!navigator.geolocation){ toast('位置情報が利用できない端末のため、東京駅から開始'); beginNew(TOKYO); return; }
-  $('btnGeo').textContent='現在地を取得中…'; $('btnGeo').disabled=true;
-  navigator.geolocation.getCurrentPosition(
-    p=>beginNew([p.coords.latitude, p.coords.longitude]),
-    e=>{ toast('現在地を取得できなかったため、東京駅から開始'); beginNew(TOKYO); },
-    {timeout:10000, enableHighAccuracy:true}
-  );
+  initMap(TOKYO);
+  guide('地図を動かし、拠点にする建物をタップして選ぼう');
 };
 $('btnContinue').onclick=()=>{
-  const sv=loadSave(); if(!sv) return;
-  Object.assign(S,{hp:sv.hp,food:sv.food,inv:sv.inv,day:sv.day,hours:sv.hours,
-    base:sv.base,stash:sv.stash,upgrades:sv.upgrades,explored:sv.explored,
+  const sv=loadSave(); if(!sv)return;
+  Object.assign(S,{diff:sv.diff||'mid',hp:sv.hp,food:sv.food,inv:sv.inv,day:sv.day,hours:sv.hours,
+    base:sv.base,stash:sv.stash,upgrades:sv.upgrades,explored:sv.explored||{},
     curB:sv.curB,best:sv.best||0});
-  S.pos=L.latLng(sv.pos.lat, sv.pos.lng);
+  S.pos=L.latLng(sv.pos.lat,sv.pos.lng);
   S.phase='playing';
   $('startOv').style.display='none';
   ['daybox','invPanel','statsBox'].forEach(id=>$(id).style.display='');
@@ -795,15 +1028,15 @@ $('btnContinue').onclick=()=>{
   placeBaseMarker(L.latLng(S.base.lat,S.base.lng));
   hud();
   toast('前回の続きから再開した');
-  if(sv.dead){ S.hp=0; checkDeath(); }
+  if(sv.dead){S.hp=0;checkDeath();}
 };
 
-/* ---------------- 起動 ---------------- */
 (function boot(){
-  S.best=+(localStorage.getItem('pz_best')||0);
-  if(S.best>0) $('bestTxt').textContent=`最高記録：Day ${S.best}`;
-  if(loadSave()) $('btnContinue').style.display='';
+  S.best=+(store.get('pz2_best')||0);
+  if(S.best>0)$('bestTxt').textContent=`最高記録：Day ${S.best}`;
+  if(loadSave())$('btnContinue').style.display='';
 })();
+
 </script>
 </body>
 </html>
